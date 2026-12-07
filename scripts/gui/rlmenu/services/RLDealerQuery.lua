@@ -16,6 +16,30 @@ local Log = RmLogging.getLogger("RLRM")
 
 RLDealerQuery.OBJECTIVES = { "all", "replacement", "fattening" }
 
+function RLDealerQuery.getStockKey(animal)
+    if animal == nil then return nil end
+    return RLSelectionKey.build(animal.farmId, animal.uniqueId, animal.birthday and animal.birthday.country)
+end
+
+--- Use the full stock before filters, so a hidden listing still resolves as available.
+function RLDealerQuery.indexStock(items)
+    local byKey = {}
+    for _, item in ipairs(items) do
+        local animal = item.cluster
+        local key = RLDealerQuery.getStockKey(animal)
+        if key ~= nil then byKey[key] = animal end
+    end
+    return byKey
+end
+
+function RLDealerQuery.getCandidateComparison(focusedAnimal, stock, candidateKey)
+    local candidate = stock[candidateKey]
+    if focusedAnimal == nil or candidate == nil or RLDealerQuery.getStockKey(focusedAnimal) == candidateKey then
+        return nil
+    end
+    return { focusedAnimal, candidate }
+end
+
 --- Filter and rank an already narrowed cattle list without changing the source order.
 function RLDealerQuery.rankCattle(items, objective)
     if objective ~= "replacement" and objective ~= "fattening" then return items end

@@ -975,6 +975,14 @@
         <text name="rl_market_remaining_weight" text="Peso hasta el objetivo"/>
         <text name="rl_market_price_per_kg" text="Precio por kilo vivo"/>
         <text name="rl_market_objective_label" text="Objetivo de compra"/>
+        <text name="rl_market_candidates" text="Candidatos"/>
+        <text name="rl_market_candidate_empty" text="Sin candidatos guardados"/>
+        <text name="rl_market_candidate_unavailable" text="No disponible · %s" tag="format"/>
+        <text name="rl_market_candidate_save" text="Guardar animal resaltado"/>
+        <text name="rl_market_candidate_saved" text="Animal guardado"/>
+        <text name="rl_market_candidate_remove" text="Quitar candidato"/>
+        <text name="rl_market_candidate_compare" text="Comparar"/>
+        <text name="rl_market_candidate_stop" text="Dejar de comparar"/>
         <text name="rl_market_objective_all" text="Todo el ganado"/>
         <text name="rl_market_objective_replacement" text="Reposición lechera"/>
         <text name="rl_market_objective_fattening" text="Engorde"/>

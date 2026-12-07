@@ -49,6 +49,8 @@ function RLMenuBuyFrame.new()
 
     self.activeAnimalTypeIndex = nil
     self.marketObjective = 1
+    self.marketCandidateLists = {}
+    self.marketStock = {}
 
     -- Saved-filter session state.
     self.activeFilterId = nil
@@ -257,6 +259,8 @@ function RLMenuBuyFrame:refreshTypes()
         if self.subCategorySelector ~= nil then self.subCategorySelector:setTexts({}) end
         self.activeAnimalTypeIndex = nil
         self.items = {}
+        self.marketStock = {}
+        self:refreshCandidateSelector()
         self.selectedAnimals = {}
         -- Clear section state BEFORE reloadData so SmoothList's section-count
         -- callback does not read stale keys from a prior populated type.
@@ -347,19 +351,11 @@ function RLMenuBuyFrame:onListSelectionChanged(list, section, index)
     if section == nil or index == nil then return end
     Log:trace("RLMenuBuyFrame:onListSelectionChanged: section=%d index=%d", section, index)
 
-    local key = self.sectionOrder[section]
-    if key == nil then
-        RLDetailPaneHelper.clearAnimalDetail(self)
-        return
-    end
-    local items = self.itemsBySection[key]
-    if items == nil then
-        RLDetailPaneHelper.clearAnimalDetail(self)
-        return
-    end
-    local item = items[index]
+    local items = self.itemsBySection[self.sectionOrder[section]]
+    local item = items and items[index]
     if item == nil or item.cluster == nil then
         RLDetailPaneHelper.clearAnimalDetail(self)
+        self:updateCandidateButtons(nil)
         return
     end
 
@@ -370,12 +366,121 @@ end
 function RLMenuBuyFrame:updateAnimalDisplay(animal)
     RLDetailPaneHelper.updateAnimalDisplay(self, animal, nil)
     self:updateBullKinship(animal)
+    self:updateCandidateButtons(animal)
     self:updateMarketDisplay(animal)
 end
 
 local function marketAnimalName(animal)
     local name = animal:getName()
     return name ~= "" and name or animal:getIdentifiers()
+end
+
+function RLMenuBuyFrame:getCandidateList()
+    if self.activeAnimalTypeIndex == nil then return nil end
+    local farmId = self.farmId or 0
+    local byType = self.marketCandidateLists[farmId]
+    if byType == nil then
+        byType = {}
+        self.marketCandidateLists[farmId] = byType
+    end
+    local list = byType[self.activeAnimalTypeIndex]
+    if list == nil then
+        list = { entries = {} }
+        byType[self.activeAnimalTypeIndex] = list
+    end
+    return list
+end
+
+local function findCandidate(entries, key)
+    for index, entry in ipairs(entries) do
+        if entry.key == key then return index end
+    end
+    return nil
+end
+
+function RLMenuBuyFrame:refreshCandidateSelector()
+    if self.marketCandidatesPanel == nil then return end
+    local list = self:getCandidateList()
+    self.marketCandidatesPanel:setVisible(list ~= nil)
+    if list == nil then return end
+
+    local labels = {}
+    for index, entry in ipairs(list.entries) do
+        labels[index] = self.marketStock[entry.key] ~= nil and entry.label
+            or string.format(g_i18n:getText("rl_market_candidate_unavailable"), entry.label)
+    end
+    local hasCandidates = #labels > 0
+    local selectedIndex = findCandidate(list.entries, list.selectedKey) or 1
+    local entry = list.entries[selectedIndex]
+    list.selectedKey = entry and entry.key or nil
+    if self.marketStock[list.selectedKey] == nil then list.comparing = false end
+    self.marketCandidateSelector:setTexts(hasCandidates and labels or { g_i18n:getText("rl_market_candidate_empty") })
+    self.marketCandidateSelector:setState(selectedIndex, false)
+    self.marketCandidateSelector:setDisabled(not hasCandidates)
+    self:updateCandidateButtons(self:getSelectedAnimal())
+end
+
+function RLMenuBuyFrame:updateCandidateButtons(animal)
+    if self.marketCandidatesPanel == nil then return end
+    local list = self:getCandidateList()
+    if list == nil then return end
+    local key = RLDealerQuery.getStockKey(animal)
+    local saved = findCandidate(list.entries, key) ~= nil
+    self.marketSaveCandidate:setText(g_i18n:getText(saved and "rl_market_candidate_saved" or "rl_market_candidate_save"))
+    self.marketSaveCandidate:setDisabled(key == nil or saved)
+    self.marketRemoveCandidate:setDisabled(list.selectedKey == nil)
+
+    local canCompare = animal ~= nil and key ~= list.selectedKey and self.marketStock[list.selectedKey] ~= nil
+    self.marketCompareCandidate:setDisabled(not (canCompare or list.comparing))
+    self.marketCompareCandidate:setText(g_i18n:getText(list.comparing and "rl_market_candidate_stop" or "rl_market_candidate_compare"))
+end
+
+function RLMenuBuyFrame:onMarketSaveCandidate()
+    local animal = self:getSelectedAnimal()
+    local list = self:getCandidateList()
+    local key = RLDealerQuery.getStockKey(animal)
+    if list == nil or key == nil or findCandidate(list.entries, key) ~= nil then return end
+    local name, id = marketAnimalName(animal), animal:getIdentifiers()
+    local label = name ~= id and string.format("%s (%s)", name, id) or id
+    list.entries[#list.entries + 1] = { key = key, label = label }
+    list.selectedKey = key
+    list.comparing = false
+    self:refreshCandidateSelector()
+    self:updateMarketDisplay(animal)
+end
+
+function RLMenuBuyFrame:onMarketRemoveCandidate()
+    local list = self:getCandidateList()
+    if list == nil then return end
+    local index = findCandidate(list.entries, list.selectedKey)
+    if index == nil then return end
+    table.remove(list.entries, index)
+    local nextEntry = list.entries[math.min(index, #list.entries)]
+    list.selectedKey = nextEntry and nextEntry.key or nil
+    list.comparing = false
+    self:refreshCandidateSelector()
+    self:updateMarketDisplay(self:getSelectedAnimal())
+end
+
+function RLMenuBuyFrame:onMarketCandidateChanged(state)
+    local list = self:getCandidateList()
+    local entry = list and list.entries[state]
+    if entry == nil then return end
+    list.selectedKey = entry.key
+    if self.marketStock[entry.key] == nil then list.comparing = false end
+    local animal = self:getSelectedAnimal()
+    self:updateCandidateButtons(animal)
+    self:updateMarketDisplay(animal)
+end
+
+function RLMenuBuyFrame:onMarketCompareCandidate()
+    local animal = self:getSelectedAnimal()
+    local list = self:getCandidateList()
+    if list == nil then return end
+    list.comparing = not list.comparing
+        and RLDealerQuery.getCandidateComparison(animal, self.marketStock, list.selectedKey) ~= nil
+    self:updateCandidateButtons(animal)
+    self:updateMarketDisplay(animal)
 end
 
 function RLMenuBuyFrame:updateBullKinship(animal)
@@ -444,7 +549,10 @@ end
 function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
     if self.marketColumn == nil or focusedAnimal == nil then return end
 
-    local pair = self.marketComparison
+    local candidates = self:getCandidateList()
+    local candidatePair = candidates and candidates.comparing
+        and RLDealerQuery.getCandidateComparison(focusedAnimal, self.marketStock, candidates.selectedKey)
+    local pair = candidatePair or self.marketComparison
     local leftAnimal = pair and pair[1] or focusedAnimal
     local hasTransport = self:getTrailerDealerContext() == nil
     local function getRows(animal)
@@ -525,8 +633,10 @@ function RLMenuBuyFrame:reloadAnimalList()
 
     if self.activeAnimalTypeIndex == nil then
         self.items = {}
+        self.marketStock = {}
     else
         self.items = RLDealerQuery.listDealerAnimalsForType(self.activeAnimalTypeIndex)
+        self.marketStock = RLDealerQuery.indexStock(self.items)
 
         if self.filters ~= nil and next(self.filters) ~= nil
             and AnimalFilterDialog ~= nil and AnimalFilterDialog.applyFilters ~= nil then
@@ -560,6 +670,7 @@ function RLMenuBuyFrame:reloadAnimalList()
     end
 
     self:restoreSelection()
+    self:refreshCandidateSelector()
     self:updateEmptyState()
     self:updateButtonVisibility()
     self:updateCartDisplay()

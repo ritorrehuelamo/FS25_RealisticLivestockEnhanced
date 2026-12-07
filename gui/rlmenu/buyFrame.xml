@@ -131,6 +131,27 @@
             <Text profile="rlMenu_penNameText" id="penNameText" position="0px -45px"/>
             <Text profile="rlMenu_penCountText" id="penCountText" position="0px -80px"/>
             <Bitmap profile="rlMenu_penIcon" id="penIcon"/>
+            <BoxLayout profile="fs25_animalRequirementsLayout" position="0px -45px" id="marketCandidatesPanel">
+                <Text profile="fs25_animalRequirementsHeaderLong" text="$l10n_rl_market_candidates"/>
+                <GuiElement profile="rlMenu_infoRow" height="36px">
+                    <Button profile="rlMenu_marketCandidateButton" id="marketSaveCandidate" width="340px"
+                            onClick="onMarketSaveCandidate">
+                        <ThreePartBitmap profile="fs25_settingsButtonBg"/>
+                    </Button>
+                </GuiElement>
+                <MultiTextOption profile="rlMenu_aiQuantitySelector" id="marketCandidateSelector"
+                                 onClick="onMarketCandidateChanged" margin="20px 0px 0px 0px"/>
+                <GuiElement profile="rlMenu_infoRow" height="36px">
+                    <Button profile="rlMenu_marketCandidateButton" id="marketCompareCandidate"
+                            onClick="onMarketCompareCandidate">
+                        <ThreePartBitmap profile="fs25_settingsButtonBg"/>
+                    </Button>
+                    <Button profile="rlMenu_marketCandidateButton" id="marketRemoveCandidate" position="195px 0px"
+                            text="$l10n_rl_market_candidate_remove" onClick="onMarketRemoveCandidate">
+                        <ThreePartBitmap profile="fs25_settingsButtonBg"/>
+                    </Button>
+                </GuiElement>
+            </BoxLayout>
             <BoxLayout profile="fs25_animalRequirementsLayout" position="0px -235px"
                        id="marketObjectiveLayout" visible="false">
                 <Text profile="fs25_animalRequirementsHeaderLong" text="$l10n_rl_market_objective_label"/>

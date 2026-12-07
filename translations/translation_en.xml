@@ -975,6 +975,14 @@
         <text name="rl_market_remaining_weight" text="Weight left to gain"/>
         <text name="rl_market_price_per_kg" text="Price per kg live weight"/>
         <text name="rl_market_objective_label" text="Purchase goal"/>
+        <text name="rl_market_candidates" text="Shortlist"/>
+        <text name="rl_market_candidate_empty" text="No saved candidates"/>
+        <text name="rl_market_candidate_unavailable" text="Unavailable · %s" tag="format"/>
+        <text name="rl_market_candidate_save" text="Save highlighted animal"/>
+        <text name="rl_market_candidate_saved" text="Animal saved"/>
+        <text name="rl_market_candidate_remove" text="Remove candidate"/>
+        <text name="rl_market_candidate_compare" text="Compare"/>
+        <text name="rl_market_candidate_stop" text="Stop comparing"/>
         <text name="rl_market_objective_all" text="All cattle"/>
         <text name="rl_market_objective_replacement" text="Dairy replacements"/>
         <text name="rl_market_objective_fattening" text="Fattening"/>

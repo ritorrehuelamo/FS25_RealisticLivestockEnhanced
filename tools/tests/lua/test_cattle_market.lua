@@ -3,11 +3,14 @@ local oldRegistry, oldPedigree = g_rlPedigreeRegistry, RLPedigreeRegistry
 local oldQuery, oldDealer = RLAnimalQuery, RLDealerQuery
 local oldBuy, oldResolver, oldReproduction = RLAnimalBuyService, RLDealerQualityResolver, AnimalReproduction
 local oldCatalog, oldEvaluator = RLFilterFieldCatalog, RLFilterEvaluator
+local oldSelectionKey, oldAnimalUtil = RLSelectionKey, RLAnimalUtil
 
 local function noOp() end
 RmLogging = { getLogger = function() return { debug = noOp, trace = noOp } end }
 AnimalType = { COW = 1 }
 RLDealerQualityResolver = { getMarkup = function() return 1.25 end }
+RLAnimalUtil = { toKey = function(farm, id, country) return string.format("%s %s %s", farm, id, country) end }
+dofile("scripts/gui/rlmenu/services/RLSelectionKey.lua")
 dofile("scripts/gui/rlmenu/services/RLAnimalBuyService.lua")
 dofile("scripts/gui/rlmenu/services/RLDealerQuery.lua")
 dofile("scripts/animal/RLPedigreeRegistry.lua")
@@ -17,6 +20,7 @@ dofile("scripts/filters/RLFilterEvaluator.lua")
 local function cattle(id, gender, milk, weight, targetWeight, value, fatherId)
     return {
         animalTypeIndex = AnimalType.COW, gender = gender, genetics = { productivity = milk, fertility = 1 },
+        farmId = 1, uniqueId = id, birthday = { country = 2 },
         health = 90, weight = weight, targetWeight = targetWeight, fatherId = fatherId,
         getIdentifiers = function() return id end,
         getName = function() return id end,
@@ -45,6 +49,14 @@ assert(RLFilterEvaluator.evaluate(filter, bull, { isDealer = true }))
 assert(not RLFilterEvaluator.evaluate(filter, bull), "owned stock still requires a monitor")
 assert(not RLFilterEvaluator.evaluate(filter, missing, { isDealer = true }))
 
+local stock = RLDealerQuery.indexStock(items)
+local candidateKey = RLDealerQuery.getStockKey(bull)
+local pair = RLDealerQuery.getCandidateComparison(heifer, stock, candidateKey)
+assert(pair[1] == heifer and pair[2] == bull, "a candidate can be compared even if absent from the filtered list")
+assert(RLDealerQuery.getCandidateComparison(bull, stock, candidateKey) == nil)
+assert(RLDealerQuery.getCandidateComparison(heifer, RLDealerQuery.indexStock(replacement), candidateKey) == nil)
+assert(RLDealerQuery.getCandidateComparison(heifer, stock, nil) == nil)
+
 g_rlPedigreeRegistry = RLPedigreeRegistry.new()
 AnimalReproduction = { getPedigreePolicy = function() return RLPedigreeRegistry.POLICY.SAFE end }
 RLAnimalQuery = { listHusbandriesForFarm = function(farmId)
@@ -64,3 +76,4 @@ g_rlPedigreeRegistry, RLPedigreeRegistry = oldRegistry, oldPedigree
 RLAnimalQuery, RLDealerQuery = oldQuery, oldDealer
 RLAnimalBuyService, RLDealerQualityResolver, AnimalReproduction = oldBuy, oldResolver, oldReproduction
 RLFilterFieldCatalog, RLFilterEvaluator = oldCatalog, oldEvaluator
+RLSelectionKey, RLAnimalUtil = oldSelectionKey, oldAnimalUtil

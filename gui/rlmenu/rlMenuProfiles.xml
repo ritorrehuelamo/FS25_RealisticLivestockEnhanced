@@ -420,6 +420,14 @@
         <textMaxWidth value="180px"/>
     </Profile>
 
+    <Profile name="rlMenu_marketCandidateButton" extends="rl_settingsButton" with="anchorTopLeft pivotTopLeft">
+        <size value="165px 32px"/>
+        <position value="20px 0px"/>
+        <textResizeWidth value="150px"/>
+        <textSize value="14px"/>
+        <textUpperCase value="false"/>
+    </Profile>
+
     <Profile name="rlMenu_decisionMultilineRow" extends="rlMenu_infoRow">
         <height value="48px"/>
     </Profile>
