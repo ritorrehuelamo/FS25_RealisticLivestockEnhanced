@@ -19,6 +19,7 @@ g_i18n = {
         if key == "rl_decision_months_ago" then return "%s ago" end
         if key == "rl_market_calving_window" then return "%d–%d months" end
         if key == "rl_market_calving_in" then return "In %s" end
+        if key == "rl_descriptionCowReproduction" then return "Healthy cattle can breed." end
         return key
     end,
     formatNumMonth = function(_, age) return tostring(age) end,
@@ -92,6 +93,10 @@ local secondCowRows = RLAnimalInfoService.getMarketDecisionRows(secondCow, 480, 
 local replacement = byLabel(RLAnimalInfoService.alignMarketDecisionRows(cowRows, secondCowRows, "replacement"))
 local fattening = byLabel(RLAnimalInfoService.alignMarketDecisionRows(secondCowRows, cowRows, "fattening"))
 local singleAnimal = byLabel(RLAnimalInfoService.alignMarketDecisionRows(cowRows, {}))
+local replacementSummary = byLabel(RLAnimalInfoService.getMarketSummaryRows(
+    RLAnimalInfoService.alignMarketDecisionRows(cowRows, secondCowRows, "replacement"), "replacement"))
+local fatteningSummary = byLabel(RLAnimalInfoService.getMarketSummaryRows(
+    RLAnimalInfoService.alignMarketDecisionRows(cowRows, secondCowRows, "fattening"), "fattening"))
 
 local heifer = {
     animalTypeIndex = AnimalType.COW, gender = "female", age = 12,
@@ -120,6 +125,10 @@ g_rlAnimalHistoryRegistry = {
     } end,
 }
 local collectedRows = byLabel(RLAnimalInfoService.getAnimalDisplay(dealerCow).decisionRows)
+g_currentMission.animalSystem = { getVisualByAge = function()
+    return { store = { description = "Dairy cow. Missing 'rl_descriptionCowReproduction' in l10n_es.xml" } }
+end }
+local description = RLAnimalInfoService.getAnimalDisplay({ subTypeIndex = 1 }).description
 
 g_currentMission = previousMission
 g_i18n = previousI18n
@@ -172,6 +181,11 @@ assert(fattening.rl_market_price_per_kg.differenceTone == "favorable")
 assert(fattening.rl_market_remaining_weight.differenceTone == "highlight")
 assert(fattening.rl_market_meat_genetics.difference == "0 pts")
 assert(singleAnimal.rl_market_total_cost.difference == nil)
+assert(replacementSummary.rl_market_transport_fee.left == "25")
+assert(replacementSummary.rl_market_milk_genetics.difference == "+8 pts")
+assert(replacementSummary.rl_market_first_calving ~= nil and replacementSummary.rl_ui_weight == nil)
+assert(fatteningSummary.rl_market_price_per_kg ~= nil and fatteningSummary.rl_market_milk_genetics == nil)
+assert(description == "Dairy cow. Healthy cattle can breed.")
 assert(collectedRows.rl_decision_paid_price.valueText == "480.00")
 assert(collectedRows.rl_decision_own_transport.valueText == "0.00")
 assert(collectedRows.rl_decision_acquisition_cost.valueText == "480.00")

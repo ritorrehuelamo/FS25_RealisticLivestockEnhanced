@@ -165,7 +165,7 @@ function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFe
     local calvingEstimated = false
     local rows = {
         { labelKey = "rl_decision_buy_price", valueText = g_i18n:formatMoney(buyPrice, 0, true, true) },
-        { labelKey = "shop_transportationFee", valueText = g_i18n:formatMoney(transportFee, 0, true, true) },
+        { labelKey = "rl_market_transport_fee", valueText = g_i18n:formatMoney(transportFee, 0, true, true) },
         { labelKey = "rl_market_total_cost", valueText = g_i18n:formatMoney(buyPrice + transportFee, 0, true, true),
             numericValue = buyPrice + transportFee },
         { labelKey = "rl_decision_resale_value", valueText = formatSaleValue(animal) },
@@ -246,6 +246,34 @@ local marketComparisonMetrics = {
     rl_market_remaining_weight = { unit = " kg", objective = "fattening" },
     rl_market_price_per_kg = { money = true, precision = 2, unit = "/kg", objective = "fattening", direction = -1 },
 }
+
+local marketSummaryCommon = {
+    rl_decision_buy_price = true,
+    rl_market_transport_fee = true,
+    rl_market_total_cost = true,
+    ui_age = true,
+    rl_market_current_health = true,
+}
+
+local marketSummaryByObjective = {
+    all = { rl_market_genetic_fertility = true, rl_market_milk_genetics = true,
+        rl_market_first_calving = true, rl_ui_weight = true },
+    replacement = { rl_market_genetic_fertility = true, rl_market_milk_genetics = true,
+        rl_ui_pregnant = true, rl_market_first_calving = true },
+    fattening = { rl_market_meat_genetics = true, rl_ui_weight = true,
+        rl_market_remaining_weight = true, rl_market_price_per_kg = true },
+}
+
+function RLAnimalInfoService.getMarketSummaryRows(rows, objective)
+    local summary = {}
+    local relevant = marketSummaryByObjective[objective] or marketSummaryByObjective.all
+    for _, row in ipairs(rows) do
+        if marketSummaryCommon[row.labelKey] or relevant[row.labelKey] then
+            summary[#summary + 1] = row
+        end
+    end
+    return summary
+end
 
 local function getMarketDifference(metric, left, right, objective)
     if metric == nil or left == nil or right == nil then return nil end
@@ -667,7 +695,10 @@ function RLAnimalInfoService.getAnimalDisplay(animal, husbandry, includeFarmDeci
     elseif visual ~= nil and visual.store ~= nil and visual.store.description ~= nil then
         -- Nil-husbandry fallback for the Buy tab: use the breed lore text
         -- from the visual config (visual.store.description).
-        description = visual.store.description
+        -- The base loader can resolve this mod string against the game's translation file.
+        description = visual.store.description:gsub("Missing 'rl_descriptionCowReproduction' in l10n_[%w_%-]+%.xml", function()
+            return g_i18n:getText("rl_descriptionCowReproduction")
+        end)
     end
 
     local geneticsRows = {}

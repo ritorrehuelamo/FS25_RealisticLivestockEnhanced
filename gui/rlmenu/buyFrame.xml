@@ -232,6 +232,12 @@
 
                     <BoxLayout profile="rlMenu_fullWidthSection" id="marketColumn">
                         <Text profile="rlMenu_marketTitle" id="marketTitle"/>
+                        <GuiElement profile="rlMenu_infoRow" height="36px" id="marketDetailsAction">
+                            <Button profile="rlMenu_marketCandidateButton" id="marketToggleDetails" position="0px 0px"
+                                    onClick="onMarketToggleDetails">
+                                <ThreePartBitmap profile="fs25_settingsButtonBg"/>
+                            </Button>
+                        </GuiElement>
                         <Text profile="rlMenu_marketHint" id="marketHint" text="$l10n_rl_market_compare_hint"/>
                         <GuiElement profile="rlMenu_infoRow" id="marketNames" visible="false">
                             <Text profile="rlMenu_marketValue" id="marketLeftName" textBold="true"/>
@@ -351,7 +357,7 @@
                     </BoxLayout>
 
                     <!-- Stats grid (2x5) -->
-                    <GuiElement profile="rlMenu_animalStatsSection">
+                    <GuiElement profile="rlMenu_animalStatsSection" id="marketLegacyStats">
                         <GuiElement profile="rlMenu_statCell" id="statRow[1]" position="0px -10px">
                             <Text profile="rlMenu_animalStatLabel" id="statLabel[1]"/>
                             <Text profile="rlMenu_animalStatValue" id="statValue[1]" position="155px 0px"/>

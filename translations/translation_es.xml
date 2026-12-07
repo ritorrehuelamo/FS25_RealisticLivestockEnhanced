@@ -964,6 +964,9 @@
         <text name="rl_decision_resale_value" text="Valor de reventa actual"/>
         <text name="rl_decision_months_ago" text="Hace %s" tag="format"/>
         <text name="rl_market_compare_title" text="Comparar animales"/>
+        <text name="rl_market_transport_fee" text="Transporte"/>
+        <text name="rl_market_show_details" text="Ver ficha completa"/>
+        <text name="rl_market_show_summary" text="Ver resumen"/>
         <text name="rl_market_difference" text="Der. − izq."/>
         <text name="rl_market_compare_hint" text="Marca dos animales en la lista para compararlos."/>
         <text name="rl_market_total_cost" text="Coste total de compra"/>

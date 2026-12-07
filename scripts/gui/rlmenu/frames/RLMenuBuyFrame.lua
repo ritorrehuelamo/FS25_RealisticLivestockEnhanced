@@ -49,6 +49,7 @@ function RLMenuBuyFrame.new()
 
     self.activeAnimalTypeIndex = nil
     self.marketObjective = 1
+    self.marketDetailsExpanded = false
     self.marketStock = {}
 
     -- Saved-filter session state.
@@ -545,6 +546,11 @@ local marketDifferenceColors = {
     unfavorable = { 1, 0.68, 0.40, 1 },
 }
 
+function RLMenuBuyFrame:onMarketToggleDetails()
+    self.marketDetailsExpanded = not self.marketDetailsExpanded
+    self:updateMarketDisplay(self:getSelectedAnimal())
+end
+
 function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
     if self.marketColumn == nil or focusedAnimal == nil then return end
 
@@ -562,7 +568,16 @@ function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
     local leftRows, leftEstimate = getRows(leftAnimal)
     local rightRows, rightEstimate = {}, false
     if pair ~= nil then rightRows, rightEstimate = getRows(pair[2]) end
-    local rows = RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows, self:getMarketObjective())
+    local objective = self:getMarketObjective()
+    local rows = RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows, objective)
+    local isCattle = leftAnimal.animalTypeIndex == AnimalType.COW
+    local compact = isCattle and not self.marketDetailsExpanded
+    if compact then rows = RLAnimalInfoService.getMarketSummaryRows(rows, objective) end
+    self.marketDetailsAction:setVisible(isCattle)
+    self.marketToggleDetails:setText(g_i18n:getText(compact and "rl_market_show_details" or "rl_market_show_summary"))
+    self.marketLegacyStats:setVisible(not compact)
+    self.descriptionSection:setVisible(not compact)
+    self.animalColumnsRow:setVisible(not compact)
 
     self.marketTitle:setText(g_i18n:getText(pair and "rl_market_compare_title" or "rl_decision_buy_header"))
     self.marketHint:setVisible(pair == nil)
@@ -578,7 +593,8 @@ function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
 
     local contextRow = pair and self.marketNames or self.marketHint
     local height = self.marketTitle.size[2] + contextRow.size[2]
-    local showEstimate = leftEstimate or rightEstimate
+    if isCattle then height = height + self.marketDetailsAction.size[2] end
+    local showEstimate = (leftEstimate or rightEstimate) and (not compact or objective ~= "fattening")
     self.marketCalvingHint:setVisible(showEstimate)
     if showEstimate then height = height + self.marketCalvingHint.size[2] end
     for index, row in ipairs(self.marketRow) do
