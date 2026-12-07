@@ -550,6 +550,11 @@ function Animal:getNumAnimals()
     return self.numAnimals
 end
 
+--- A Realistic Livestock animal record holds at most one animal.
+function Animal:getMaxNumAnimals()
+    return 1
+end
+
 function Animal:getSubTypeIndex()
     return self.subTypeIndex
 end
@@ -564,6 +569,11 @@ end
 
 function Animal:getAge()
     return self.age
+end
+
+--- Return the age-appropriate visual expected by the game's animal cluster UI.
+function Animal:getVisual()
+    return g_currentMission.animalSystem:getVisualByAge(self:getSubTypeIndex(), self:getAge())
 end
 
 function Animal:getName()

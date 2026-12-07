@@ -1,4 +1,5 @@
 local testFiles = {
+    "tools/tests/lua/test_animal_menu_cluster.lua",
     "tools/tests/lua/test_breeding_math.lua",
     "tools/tests/lua/test_pedigree_registry.lua",
     "tools/tests/lua/test_pedigree_serialization.lua",

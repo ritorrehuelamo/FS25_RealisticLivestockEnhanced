@@ -119,9 +119,6 @@ function RealisticLivestock_InGameMenuAnimalsFrame:reloadList(superFunc)
 
     -- No printCallstack() here - it always emits an engine [ERROR] line, which
     -- would surface phantom ERRORs in support logs on this hot path.
-    -- No safeCall wrap either: it would silence GUI errors AND leak the
-    -- reloadData/soundDisabled mutations on throw (not finally-safe under xpcall).
-    -- Errors propagate up as expected.
     Log:debug("InGameMenuAnimalsFrame:reloadList #%d enter: selectorState=%s, frame=%s",
         callId,
         tostring(self.subCategorySelector and self.subCategorySelector.getState and self.subCategorySelector:getState() or "?"),
@@ -136,10 +133,14 @@ function RealisticLivestock_InGameMenuAnimalsFrame:reloadList(superFunc)
     -- The base game's reloadList() seems to call list:reloadData() internally,
     -- which would scroll and fire selection events based on wrong order.
     local tSuperStart = getTimeSec()
-    local origReloadData = self.list.reloadData
-    self.list.reloadData = function() end
-    superFunc(self)
-    self.list.reloadData = origReloadData
+    local list = self.list
+    local previousReloadDataOverride = rawget(list, "reloadData")
+    list.reloadData = function() end
+    local rebuilt, rebuildError = pcall(superFunc, self)
+    list.reloadData = previousReloadDataOverride
+    if not rebuilt then
+        error(rebuildError, 0)
+    end
     local tSuperMs = (getTimeSec() - tSuperStart) * 1000
 
     if self.husbandrySubTypes == nil or #self.husbandrySubTypes == 0 then
@@ -175,9 +176,13 @@ function RealisticLivestock_InGameMenuAnimalsFrame:reloadList(superFunc)
 
     -- Suppress click sound during reload.
     local tReloadDataStart = getTimeSec()
-    self.list.soundDisabled = true
-    self.list:reloadData()
-    self.list.soundDisabled = false
+    local previousSoundDisabled = list.soundDisabled
+    list.soundDisabled = true
+    local reloaded, reloadError = pcall(list.reloadData, list)
+    list.soundDisabled = previousSoundDisabled
+    if not reloaded then
+        error(reloadError, 0)
+    end
     local tReloadDataMs = (getTimeSec() - tReloadDataStart) * 1000
 
     Log:debug("InGameMenuAnimalsFrame:reloadList #%d exit: subTypes=%d super=%.2fms sort=%.2fms find=%.2fms reloadData=%.2fms",
