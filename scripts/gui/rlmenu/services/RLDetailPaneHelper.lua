@@ -345,7 +345,7 @@ function RLDetailPaneHelper.updateAnimalDisplay(frame, animal, husbandry)
 
     local display
     if animal ~= nil then
-        display = RLAnimalInfoService.getAnimalDisplay(animal, husbandry)
+        display = RLAnimalInfoService.getAnimalDisplay(animal, husbandry, frame.decisionRow ~= nil)
     end
 
     if display == nil then
@@ -419,7 +419,7 @@ function RLDetailPaneHelper.updateAnimalDisplay(frame, animal, husbandry)
         end
     end
 
-    -- Selection facts: durable history plus the live sell value.
+    -- Selection facts for farm animals.
     if frame.decisionRow ~= nil then
         for index = 1, RLDetailPaneHelper.NUM_DECISION_ROWS do
             local data = (display.decisionRows or {})[index]

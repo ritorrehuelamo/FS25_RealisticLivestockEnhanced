@@ -403,6 +403,23 @@
         <textUpperCase value="false"/>
     </Profile>
 
+    <Profile name="rlMenu_marketTitle" extends="rlMenu_animalSectionHeader">
+        <height value="28px"/>
+        <margin value="0px 0px 0px 0px"/>
+    </Profile>
+
+    <Profile name="rlMenu_marketHint" extends="fs25_textGrey" with="anchorTopStretchingX">
+        <height value="28px"/>
+        <textSize value="14px"/>
+        <textMaxWidth value="640px"/>
+        <textUpperCase value="false"/>
+    </Profile>
+
+    <Profile name="rlMenu_marketValue" extends="rlMenu_decisionValue">
+        <width value="180px"/>
+        <textMaxWidth value="180px"/>
+    </Profile>
+
     <Profile name="rlMenu_decisionMultilineRow" extends="rlMenu_infoRow">
         <height value="48px"/>
     </Profile>

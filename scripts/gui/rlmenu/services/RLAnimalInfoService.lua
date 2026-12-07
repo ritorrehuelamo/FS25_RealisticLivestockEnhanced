@@ -100,15 +100,131 @@ local function buildDiseaseRows(animal)
     return rows
 end
 
+local function formatSaleValue(animal)
+    if animal.getSellPrice ~= nil then
+        local ok, value = pcall(function() return animal:getSellPrice() end)
+        if ok and type(value) == "number" then
+            return g_i18n:formatMoney(value, 0, true, false)
+        end
+    end
+    return g_i18n:getText("rl_decision_not_available")
+end
+
+local function formatMarketGenetics(value)
+    if type(value) ~= "number" then return nil end
+    local score = RLGeneticsFormatter.toNumericValue(value)
+    return score ~= nil and tostring(score) or nil
+end
+
+local function formatWeight(weight)
+    return g_i18n:formatNumber(weight, 0) .. " kg"
+end
+
+--- Present the live data available in the market without reading farm history.
+function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFee)
+    local age = animal.age
+    local genetics = animal.genetics or {}
+    local isCattle = animal.animalTypeIndex == AnimalType.COW
+    local isCow = isCattle and animal.gender == "female"
+    local rows = {
+        { labelKey = "rl_decision_buy_price", valueText = g_i18n:formatMoney(buyPrice, 0, true, true) },
+        { labelKey = "shop_transportationFee", valueText = g_i18n:formatMoney(transportFee, 0, true, true) },
+        { labelKey = "rl_market_total_cost", valueText = g_i18n:formatMoney(buyPrice + transportFee, 0, true, true) },
+        { labelKey = "rl_decision_resale_value", valueText = formatSaleValue(animal) },
+    }
+
+    if type(age) == "number" then
+        rows[#rows + 1] = { labelKey = "ui_age", valueText = g_i18n:formatNumMonth(age) }
+    end
+    if animal.getHealthFactor ~= nil then
+        rows[#rows + 1] = { labelKey = "rl_market_current_health",
+            valueText = g_i18n:formatNumber(animal:getHealthFactor() * 100, 0) .. " %" }
+    end
+
+    local fertility = animal.isCastrated and g_i18n:getText("rl_ui_castrated")
+        or formatMarketGenetics(genetics.fertility)
+    if fertility ~= nil then
+        rows[#rows + 1] = { labelKey = "rl_market_genetic_fertility", valueText = fertility }
+    end
+    local milk = isCattle and formatMarketGenetics(genetics.productivity)
+    if milk then
+        rows[#rows + 1] = { labelKey = "rl_market_milk_genetics", valueText = milk }
+    end
+    local meat = formatMarketGenetics(genetics.quality)
+    if meat ~= nil then
+        rows[#rows + 1] = { labelKey = "rl_market_meat_genetics", valueText = meat }
+    end
+
+    if isCattle then
+        local subType = animal.getSubType and animal:getSubType()
+        local minAge = subType and subType.reproductionMinAgeMonth
+        if type(minAge) == "number" and minAge > 0 and not animal.isCastrated then
+            rows[#rows + 1] = { labelKey = "rl_market_breeding_age", valueText = g_i18n:formatNumMonth(minAge) }
+        end
+    end
+    if isCow then
+        local pregnant = g_i18n:getText(animal.isPregnant and "rl_ui_yes" or "rl_ui_no")
+        local expected = animal.isPregnant and animal.pregnancy and animal.pregnancy.expected
+        if expected and expected.day and expected.month and expected.year then
+            pregnant = string.format("%s (%d/%d/%d)", pregnant, expected.day, expected.month,
+                expected.year + RLConstants.START_YEAR.FULL)
+        end
+        rows[#rows + 1] = { labelKey = "rl_ui_pregnant", valueText = pregnant }
+        rows[#rows + 1] = { labelKey = "rl_ui_lactating", valueText = g_i18n:getText(animal.isLactating and "rl_ui_yes" or "rl_ui_no") }
+        if animal.isParent and type(animal.monthsSinceLastBirth) == "number" then
+            rows[#rows + 1] = {
+                labelKey = "rl_decision_last_birth",
+                valueText = string.format(g_i18n:getText("rl_decision_months_ago"),
+                    g_i18n:formatNumMonth(animal.monthsSinceLastBirth)),
+            }
+        end
+    end
+
+    local weight, targetWeight = animal.weight, animal.targetWeight
+    if type(weight) == "number" and weight > 0 then
+        rows[#rows + 1] = { labelKey = "rl_ui_weight", valueText = formatWeight(weight) }
+        if type(targetWeight) == "number" and targetWeight > 0 then
+            rows[#rows + 1] = { labelKey = "rl_market_target_weight", valueText = formatWeight(targetWeight) }
+            rows[#rows + 1] = { labelKey = "rl_market_remaining_weight",
+                valueText = formatWeight(math.max(0, targetWeight - weight)) }
+        end
+        rows[#rows + 1] = { labelKey = "rl_market_price_per_kg",
+            valueText = g_i18n:formatMoney(buyPrice / weight, 2, true, false) .. "/kg" }
+    end
+
+    return rows
+end
+
+--- Align optional rows by label so comparing different animals preserves the meaning of each value.
+function RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows)
+    local rows, byLabel = {}, {}
+    for _, row in ipairs(leftRows) do
+        local entry = { labelKey = row.labelKey, left = row.valueText }
+        rows[#rows + 1] = entry
+        byLabel[row.labelKey] = entry
+    end
+    local previousIndex = 0
+    for _, row in ipairs(rightRows) do
+        local entry = byLabel[row.labelKey]
+        if entry == nil then
+            entry = { labelKey = row.labelKey }
+            table.insert(rows, previousIndex + 1, entry)
+        end
+        entry.right = row.valueText
+        for index = previousIndex + 1, #rows do
+            if rows[index] == entry then
+                previousIndex = index
+                break
+            end
+        end
+    end
+    return rows
+end
+
 --- Combine durable decision facts with values that must remain live, notably sale price.
 local function buildDecisionRows(animal)
     local history = nil
     if g_rlAnimalHistoryRegistry ~= nil and animal.getIdentifiers ~= nil then history = g_rlAnimalHistoryRegistry:get(animal:getIdentifiers()) end
-    local sellValue = nil
-    if animal.getSellPrice ~= nil then
-        local ok, value = pcall(function() return animal:getSellPrice() end)
-        if ok and type(value) == "number" then sellValue = value end
-    end
     local originKey = "rl_decision_origin_unknown"
     if history ~= nil then originKey = "rl_decision_origin_" .. (history.origin or "unknown") end
     local geneticsText = g_i18n:getText("rl_decision_not_recorded")
@@ -146,7 +262,7 @@ local function buildDecisionRows(animal)
     end
     return {
         { labelKey = "rl_decision_origin", valueKey = originKey },
-        { labelKey = "rl_decision_sale_value", valueText = sellValue and g_i18n:formatMoney(sellValue, 0, true, false) or g_i18n:getText("rl_decision_not_available") },
+        { labelKey = "rl_decision_sale_value", valueText = formatSaleValue(animal) },
         { labelKey = "rl_decision_birth_genetics", valueText = geneticsText },
         { labelKey = "rl_decision_births", valueText = tostring(history and history.births or 0) },
         { labelKey = "rl_decision_offspring", valueText = tostring(history and history.offspring or 0) },
@@ -367,8 +483,9 @@ end
 ---
 --- @param animal table|nil
 --- @param husbandry table|nil
+--- @param includeFarmDecisionRows boolean|nil Pass false when the frame has no farm decision panel.
 --- @return table|nil display, nil if animal is nil
-function RLAnimalInfoService.getAnimalDisplay(animal, husbandry)
+function RLAnimalInfoService.getAnimalDisplay(animal, husbandry, includeFarmDecisionRows)
     if animal == nil then
         Log:trace("RLAnimalInfoService.getAnimalDisplay: nil animal")
         return nil
@@ -487,7 +604,7 @@ function RLAnimalInfoService.getAnimalDisplay(animal, husbandry)
         pedigreeFather       = buildParentRow("rl_ui_father", animal.fatherId),
         pedigreeChildren     = buildChildrenRow(animal),
         geneticsRows         = geneticsRows,
-        decisionRows         = buildDecisionRows(animal),
+        decisionRows         = includeFarmDecisionRows ~= false and buildDecisionRows(animal) or nil,
         hasMonitor           = hasMonitor,
         inputRows            = hasMonitor and buildInputRows(animal) or {},
         outputRows           = hasMonitor and buildOutputRows(animal) or {},

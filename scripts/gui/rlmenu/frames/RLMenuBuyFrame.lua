@@ -354,9 +354,62 @@ function RLMenuBuyFrame:onListSelectionChanged(list, section, index)
         return
     end
 
-    -- Dealer animals have no source husbandry; detail helper tolerates nil.
-    RLDetailPaneHelper.updateAnimalDisplay(self, item.cluster, nil)
+    self:updateAnimalDisplay(item.cluster)
     self:updateButtonVisibility()
+end
+
+function RLMenuBuyFrame:updateAnimalDisplay(animal)
+    RLDetailPaneHelper.updateAnimalDisplay(self, animal, nil)
+    self:updateMarketDisplay(animal)
+end
+
+local function marketAnimalName(animal)
+    local name = animal:getName()
+    return name ~= "" and name or animal:getIdentifiers()
+end
+
+function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
+    if self.marketColumn == nil or focusedAnimal == nil then return end
+
+    local pair = self.marketComparison
+    local leftAnimal = pair and pair[1] or focusedAnimal
+    local hasTransport = self:getTrailerDealerContext() == nil
+    local function getRows(animal)
+        local fee = hasTransport and (animal:getTranportationFee(1) or 0) or 0
+        return RLAnimalInfoService.getMarketDecisionRows(animal, RLAnimalBuyService.computeBuyPrice(animal), fee)
+    end
+    local leftRows = getRows(leftAnimal)
+    local rightRows = pair and getRows(pair[2]) or {}
+    local rows = RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows)
+
+    self.marketTitle:setText(g_i18n:getText(pair and "rl_market_compare_title" or "rl_decision_buy_header"))
+    self.marketHint:setVisible(pair == nil)
+    self.marketNames:setVisible(pair ~= nil)
+    if pair ~= nil then
+        local leftName, rightName = marketAnimalName(leftAnimal), marketAnimalName(pair[2])
+        if leftName == rightName then
+            leftName, rightName = leftAnimal:getIdentifiers(), pair[2]:getIdentifiers()
+        end
+        self.marketLeftName:setText(leftName)
+        self.marketRightName:setText(rightName)
+    end
+
+    local contextRow = pair and self.marketNames or self.marketHint
+    local height = self.marketTitle.size[2] + contextRow.size[2]
+    for index, row in ipairs(self.marketRow) do
+        local data = rows[index]
+        row:setVisible(data ~= nil)
+        if data ~= nil then
+            self.marketLabel[index]:setText(g_i18n:getText(data.labelKey))
+            self.marketLeft[index]:setText(data.left or "—")
+            self.marketRight[index]:setVisible(pair ~= nil)
+            self.marketRight[index]:setText(data.right or "—")
+            height = height + row.size[2]
+        end
+    end
+    self.marketColumn:setSize(nil, height)
+    self.marketColumn:invalidateLayout()
+    self.animalScrollLayout:invalidateLayout()
 end
 
 
@@ -506,7 +559,7 @@ function RLMenuBuyFrame:restoreSelection()
     if items == nil then return end
     local item = items[index]
     if item ~= nil and item.cluster ~= nil then
-        RLDetailPaneHelper.updateAnimalDisplay(self, item.cluster, nil)
+        self:updateAnimalDisplay(item.cluster)
     end
 end
 
@@ -1037,10 +1090,12 @@ end
 --- @return number totalPrice Sum of RLAnimalBuyService.computeBuyPrice for checked animals
 --- @return number totalFee Sum of getTranportationFee(1) for checked animals (positive cost)
 --- @return number count Number of checked animals
+--- @return table|nil comparison Two checked animals in list order when exactly two are visible
 function RLMenuBuyFrame:computeCartTotals()
     local totalPrice = 0
     local totalFee = 0
     local count = 0
+    local comparison = {}
     -- Trailer-dealer buys carry no transport fee (legacy parity); the cart total is price-only.
     local includeFee = self:getTrailerDealerContext() == nil
 
@@ -1060,6 +1115,9 @@ function RLMenuBuyFrame:computeCartTotals()
                             totalFee = totalFee + (cluster:getTranportationFee(1) or 0)
                         end
                         count = count + 1
+                        if count <= 2 then
+                            comparison[count] = cluster
+                        end
                     end
                 end
             end
@@ -1068,13 +1126,15 @@ function RLMenuBuyFrame:computeCartTotals()
 
     Log:trace("RLMenuBuyFrame:computeCartTotals: count=%d price=%.0f fee=%.0f total=%.0f",
         count, totalPrice, totalFee, totalPrice + totalFee)
-    return totalPrice, totalFee, count
+    return totalPrice, totalFee, count, count == 2 and comparison or nil
 end
 
 
 --- Update the cart display: Buy ADDS the fee to the price, where Sell subtracts it.
 function RLMenuBuyFrame:updateCartDisplay()
-    local totalPrice, totalFee, count = self:computeCartTotals()
+    local totalPrice, totalFee, count, comparison = self:computeCartTotals()
+    self.marketComparison = comparison
+    self:updateMarketDisplay(self:getSelectedAnimal())
 
     if self.cartCountValue ~= nil then
         self.cartCountValue:setText(tostring(count))

@@ -959,6 +959,21 @@
         <text name="rl_settings_autoNameLivestock_tooltip" text="Names unnamed livestock as breed plus its identifier. Manual names are kept."/>
         <!-- Animal decision record -->
         <text name="rl_decision_header" text="Selection record"/>
+        <text name="rl_decision_buy_header" text="Purchase details"/>
+        <text name="rl_decision_buy_price" text="Purchase price"/>
+        <text name="rl_decision_resale_value" text="Current resale value"/>
+        <text name="rl_decision_months_ago" text="%s ago" tag="format"/>
+        <text name="rl_market_compare_title" text="Compare animals"/>
+        <text name="rl_market_compare_hint" text="Check two animals in the list to compare them."/>
+        <text name="rl_market_total_cost" text="Total purchase cost"/>
+        <text name="rl_market_current_health" text="Current health"/>
+        <text name="rl_market_genetic_fertility" text="Genetic fertility"/>
+        <text name="rl_market_milk_genetics" text="Milk genetics"/>
+        <text name="rl_market_meat_genetics" text="Genetic meat quality"/>
+        <text name="rl_market_breeding_age" text="Minimum breeding age"/>
+        <text name="rl_market_target_weight" text="Target weight"/>
+        <text name="rl_market_remaining_weight" text="Weight left to gain"/>
+        <text name="rl_market_price_per_kg" text="Price per kg live weight"/>
         <text name="rl_decision_origin" text="Origin"/>
         <text name="rl_decision_sale_value" text="Current sale value"/>
         <text name="rl_decision_birth_genetics" text="Genetics at birth"/>

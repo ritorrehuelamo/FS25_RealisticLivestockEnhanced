@@ -959,6 +959,21 @@
         <text name="rl_settings_autoNameLivestock_tooltip" text="Nombra el ganado sin nombre como raza e identificador. Conserva los nombres manuales."/>
         <!-- Ficha de decisión del animal -->
         <text name="rl_decision_header" text="Ficha de selección"/>
+        <text name="rl_decision_buy_header" text="Ficha de compra"/>
+        <text name="rl_decision_buy_price" text="Precio de compra"/>
+        <text name="rl_decision_resale_value" text="Valor de reventa actual"/>
+        <text name="rl_decision_months_ago" text="Hace %s" tag="format"/>
+        <text name="rl_market_compare_title" text="Comparar animales"/>
+        <text name="rl_market_compare_hint" text="Marca dos animales en la lista para compararlos."/>
+        <text name="rl_market_total_cost" text="Coste total de compra"/>
+        <text name="rl_market_current_health" text="Salud actual"/>
+        <text name="rl_market_genetic_fertility" text="Fertilidad genética"/>
+        <text name="rl_market_milk_genetics" text="Genética lechera"/>
+        <text name="rl_market_meat_genetics" text="Calidad cárnica genética"/>
+        <text name="rl_market_breeding_age" text="Edad mínima de cría"/>
+        <text name="rl_market_target_weight" text="Peso objetivo"/>
+        <text name="rl_market_remaining_weight" text="Peso hasta el objetivo"/>
+        <text name="rl_market_price_per_kg" text="Precio por kilo vivo"/>
         <text name="rl_decision_origin" text="Origen"/>
         <text name="rl_decision_sale_value" text="Valor de venta actual"/>
         <text name="rl_decision_birth_genetics" text="Genética al nacer"/>

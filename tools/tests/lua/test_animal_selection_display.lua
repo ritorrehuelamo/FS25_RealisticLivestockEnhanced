@@ -2,12 +2,24 @@ local previousMission = g_currentMission
 local previousI18n = g_i18n
 local previousLogging = RmLogging
 local previousInfoService = RLAnimalInfoService
+local previousAnimalType = AnimalType
+local previousHistory = g_rlAnimalHistoryRegistry
+local previousGeneticsFormatter = RLGeneticsFormatter
+local previousConstants = RLConstants
 
 local function noOp() end
 RmLogging = { getLogger = function() return { debug = noOp, trace = noOp } end }
+AnimalType = { COW = 1 }
+RLGeneticsFormatter = { toNumericValue = function(value) return math.floor(value * 50) end }
+RLConstants = { START_YEAR = { FULL = 2000 } }
 g_i18n = {
-    getText = function(_, key) return key end,
+    getText = function(_, key)
+        if key == "rl_decision_months_ago" then return "%s ago" end
+        return key
+    end,
     formatNumMonth = function(_, age) return tostring(age) end,
+    formatNumber = function(_, value) return tostring(math.floor(value)) end,
+    formatMoney = function(_, amount) return tostring(amount) end,
 }
 
 dofile("scripts/gui/rlmenu/services/RLAnimalInfoService.lua")
@@ -25,16 +37,73 @@ g_currentMission = {
 }
 
 local display = RLAnimalInfoService.getAnimalDisplay(selected)
-local rows = {}
-for _, row in ipairs(display.decisionRows) do
-    rows[row.labelKey] = row.valueText
+local function byLabel(decisionRows)
+    local rows = {}
+    for _, row in ipairs(decisionRows) do
+        rows[row.labelKey] = row
+    end
+    return rows
 end
+local rows = byLabel(display.decisionRows)
+
+g_rlAnimalHistoryRegistry = {
+    get = function() error("dealer previews must not query farm history") end,
+}
+local dealerCow = {
+    animalTypeIndex = AnimalType.COW,
+    gender = "female",
+    age = 20,
+    weight = 500,
+    targetWeight = 650,
+    genetics = { fertility = 1.4, productivity = 1.6, quality = 1.0 },
+    isLactating = true,
+    isParent = true,
+    isPregnant = true,
+    pregnancy = { expected = { day = 15, month = 8, year = 2 } },
+    monthsSinceLastBirth = 3,
+    getHealthFactor = function() return 0.75 end,
+    getSellPrice = function() return 100 end,
+    getIdentifiers = function() return "ES 1 1" end,
+}
+local cowRows = RLAnimalInfoService.getMarketDecisionRows(dealerCow, 125, 25)
+local marketRows = byLabel(cowRows)
+
+local dealerBull = { animalTypeIndex = AnimalType.COW, gender = "male", weight = 0, isCastrated = true }
+local bullData = RLAnimalInfoService.getMarketDecisionRows(dealerBull, 75, 0)
+local bullRows = byLabel(bullData)
+local comparison = RLAnimalInfoService.alignMarketDecisionRows(bullData, cowRows)
+local compared = byLabel(comparison)
 
 g_currentMission = previousMission
 g_i18n = previousI18n
 RmLogging = previousLogging
 RLAnimalInfoService = previousInfoService
+AnimalType = previousAnimalType
+g_rlAnimalHistoryRegistry = previousHistory
+RLGeneticsFormatter = previousGeneticsFormatter
+RLConstants = previousConstants
 
 assert(display.pedigreeMother.unknownKey == "rl_ui_unknown")
 assert(display.pedigreeFather.unknownKey == "rl_ui_unknown")
-assert(rows.rl_decision_traceability == "1/4", "count only animals on the same farm with both parent IDs present")
+assert(rows.rl_decision_traceability.valueText == "1/4", "count only animals on the same farm with both parent IDs present")
+assert(marketRows.rl_decision_buy_price.valueText == "125")
+assert(marketRows.rl_market_total_cost.valueText == "150")
+assert(marketRows.rl_decision_resale_value.valueText == "100")
+assert(marketRows.rl_ui_lactating.valueText == "rl_ui_yes")
+assert(marketRows.rl_ui_pregnant.valueText == "rl_ui_yes (15/8/2002)")
+assert(marketRows.rl_decision_last_birth.valueText == "3 ago")
+assert(marketRows.rl_market_current_health.valueText == "75 %")
+assert(marketRows.rl_market_remaining_weight.valueText == "150 kg")
+assert(marketRows.rl_market_price_per_kg.valueText == "0.25/kg")
+assert(marketRows.rl_decision_traceability == nil)
+assert(marketRows.rl_decision_health_history == nil)
+assert(bullRows.rl_market_total_cost.valueText == "75")
+assert(bullRows.rl_decision_resale_value.valueText == "rl_decision_not_available")
+assert(bullRows.rl_ui_lactating == nil)
+assert(bullRows.rl_decision_last_birth == nil)
+assert(bullRows.rl_market_price_per_kg == nil)
+assert(compared.rl_market_genetic_fertility.left == "rl_ui_castrated")
+assert(compared.rl_market_genetic_fertility.right == "70")
+assert(compared.rl_ui_pregnant.left == nil)
+assert(compared.rl_ui_pregnant.right == "rl_ui_yes (15/8/2002)")
+assert(#comparison == #cowRows)
