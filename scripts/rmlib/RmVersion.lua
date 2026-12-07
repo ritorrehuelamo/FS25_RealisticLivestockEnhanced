@@ -18,16 +18,14 @@
 --
 --   Axis 2 - release CHANNEL (suffix):
 --     x.x.x.x-dev / -dev.N -> development
+--     x.x.x-rc.N           -> release candidate
 --     x.x.x.x              -> stable
 --
 -- The axes do not constrain each other: "1.0.0.0-dev.1" is released +
 -- development, "0.0.0.1" is experiment + stable. isStableVersion() therefore
 -- answers axis 2 ONLY - use isProductionVersion() for "released AND stable".
 --
--- Any suffix that is not a recognized -dev form (e.g. "-rc.1", "-dev 2",
--- "-dev.1-hotfix") is a PARSE FAILURE, not a stable version. Guessing "stable"
--- for an unrecognized suffix would make a release candidate indistinguishable
--- from a shipped release; failing to parse keeps every predicate false instead.
+-- Unknown suffixes are rejected so a malformed version cannot appear stable.
 --
 -- LOGGING: the caller supplies its own logger, which this module then uses for
 -- every message. Nothing is keyed by mod name, so `rmSetLoglevel <YourLogger>`
@@ -55,6 +53,8 @@ RmVersion.CHANNEL = RmVersion.CHANNEL or {
     DEVELOPMENT = "development",
     STABLE      = "stable"
 }
+
+RmVersion.CHANNEL.RELEASE_CANDIDATE = "release-candidate"
 
 -- Registry of per-mod instances (preserve across multiple sources)
 RmVersion._mods = RmVersion._mods or {}
@@ -115,7 +115,7 @@ end
 ---Parse a modDesc version string into a structured, classified description.
 ---Pure function: no globals, no logging, no side effects.
 ---Accepts 1 to 4 dot-separated integer components (missing ones default to 0)
----and an optional development suffix ("dev", "dev.N", "devN", any casing).
+---and an optional development suffix ("dev", "dev.N", "devN") or release-candidate suffix ("rc.N").
 ---Any other suffix is a parse failure rather than an assumed stable channel.
 ---
 ---The returned table's shape is part of this module's contract:
@@ -173,19 +173,20 @@ function RmVersion.parse(versionStr)
         table.insert(tuple, 0)
     end
 
-    -- Suffix: only a recognized -dev form is accepted. Anything else fails to
-    -- parse, so a release candidate never masquerades as a stable release.
     local channel = RmVersion.CHANNEL.STABLE
     local devIteration = nil
 
     if suffix ~= nil then
-        local tag, num = string.match(string.lower(suffix), "^(%a+)%.?(%d*)$")
-        if tag ~= "dev" then
-            return nil, string.format("unrecognized suffix '%s' in '%s' - only '-dev' and " ..
-                "'-dev.N' are recognized", suffix, s)
+        local normalizedSuffix = string.lower(suffix)
+        local tag, num = string.match(normalizedSuffix, "^(%a+)%.?(%d*)$")
+        if tag == "dev" then
+            channel = RmVersion.CHANNEL.DEVELOPMENT
+            devIteration = tonumber(num) or 0
+        elseif string.match(normalizedSuffix, "^rc%.[1-9]%d*$") then
+            channel = RmVersion.CHANNEL.RELEASE_CANDIDATE
+        else
+            return nil, string.format("unrecognized suffix '%s' in '%s' - expected '-dev', '-dev.N', or '-rc.N'", suffix, s)
         end
-        channel = RmVersion.CHANNEL.DEVELOPMENT
-        devIteration = tonumber(num) or 0
     end
 
     return {
@@ -324,14 +325,14 @@ function RmModVersion:isDevelopmentVersion()
     return self:getChannel() == RmVersion.CHANNEL.DEVELOPMENT
 end
 
----@return boolean True when the version carries no "-dev" suffix (axis 2 only)
+---@return boolean True when the version carries no suffix (axis 2 only)
 function RmModVersion:isStableVersion()
     return self:getChannel() == RmVersion.CHANNEL.STABLE
 end
 
 -- Combined predicate
 
----@return boolean True only for a released version with no "-dev" suffix
+---@return boolean True only for a released version on the stable channel
 function RmModVersion:isProductionVersion()
     return self:isReleasedVersion() and self:isStableVersion()
 end
@@ -359,7 +360,7 @@ function RmModVersion:applyBuildLogLevel()
         return nil
     end
 
-    local isDebugBuild = not self:isReleasedVersion() or self:isDevelopmentVersion()
+    local isDebugBuild = not self:isProductionVersion()
     logger.level = isDebugBuild and RmLogging.LOG_LEVEL.DEBUG or RmLogging.LOG_LEVEL.INFO
 
     if isDebugBuild then

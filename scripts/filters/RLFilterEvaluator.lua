@@ -119,7 +119,7 @@ local function evalCondition(condition, animal, ctx)
     end
 
     -- The monitor gate is handled inside the getter; a nil result is the signal.
-    local animalValue = field.getter(animal)
+    local animalValue = field.getter(animal, ctx)
     if animalValue == nil then
         Log:trace("RLFilterEvaluator.evalCondition: field '%s' returned nil for animal (monitor off / missing genetics / etc.); returning false",
             tostring(fieldKey))

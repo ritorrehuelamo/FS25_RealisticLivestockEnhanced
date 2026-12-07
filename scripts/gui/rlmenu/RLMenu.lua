@@ -253,9 +253,9 @@ function RLMenu:onButtonBack()
     if self.openedFromInGameMenu then
         self.openedFromInGameMenu = false
         Log:debug("RLMenu:onButtonBack: opened from in-game menu -> returning to InGameMenu")
-        local ok = pcall(function() g_gui:showGui("InGameMenu") end)
+        local ok, err = pcall(function() g_gui:showGui("InGameMenu") end)
         if not ok then
-            Log:warning("RLMenu:onButtonBack: showGui(InGameMenu) threw, falling back to exitMenu")
+            Log:warning("RLMenu:onButtonBack: showGui(InGameMenu) threw, falling back to exitMenu (err=%s)", tostring(err))
             self:exitMenu()
         end
         return

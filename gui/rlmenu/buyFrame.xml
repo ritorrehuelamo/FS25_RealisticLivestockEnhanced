@@ -131,6 +131,33 @@
             <Text profile="rlMenu_penNameText" id="penNameText" position="0px -45px"/>
             <Text profile="rlMenu_penCountText" id="penCountText" position="0px -80px"/>
             <Bitmap profile="rlMenu_penIcon" id="penIcon"/>
+            <BoxLayout profile="fs25_animalRequirementsLayout" position="0px -45px" id="marketCandidatesPanel">
+                <Text profile="fs25_animalRequirementsHeaderLong" text="$l10n_rl_market_candidates"/>
+                <GuiElement profile="rlMenu_infoRow" height="36px">
+                    <Button profile="rlMenu_marketCandidateButton" id="marketSaveCandidate" width="340px"
+                            onClick="onMarketSaveCandidate">
+                        <ThreePartBitmap profile="fs25_settingsButtonBg"/>
+                    </Button>
+                </GuiElement>
+                <MultiTextOption profile="rlMenu_aiQuantitySelector" id="marketCandidateSelector"
+                                 onClick="onMarketCandidateChanged" margin="20px 0px 0px 0px"/>
+                <GuiElement profile="rlMenu_infoRow" height="36px">
+                    <Button profile="rlMenu_marketCandidateButton" id="marketCompareCandidate"
+                            onClick="onMarketCompareCandidate">
+                        <ThreePartBitmap profile="fs25_settingsButtonBg"/>
+                    </Button>
+                    <Button profile="rlMenu_marketCandidateButton" id="marketRemoveCandidate" position="195px 0px"
+                            text="$l10n_rl_market_candidate_remove" onClick="onMarketRemoveCandidate">
+                        <ThreePartBitmap profile="fs25_settingsButtonBg"/>
+                    </Button>
+                </GuiElement>
+            </BoxLayout>
+            <BoxLayout profile="fs25_animalRequirementsLayout" position="0px -235px"
+                       id="marketObjectiveLayout" visible="false">
+                <Text profile="fs25_animalRequirementsHeaderLong" text="$l10n_rl_market_objective_label"/>
+                <MultiTextOption profile="rlMenu_aiQuantitySelector" id="marketObjectiveSelector"
+                                 onClick="onMarketObjectiveChanged" margin="20px 0px 0px 0px"/>
+            </BoxLayout>
             <!--
                 Cart section replaces conditions/food for the sell tab.
                 Reuses existing pen column profiles for consistent sizing.
@@ -195,8 +222,142 @@
                         <Text profile="rlMenu_animalTypeName" id="animalDetailTypeNameText"/>
                     </GuiElement>
 
+                    <BoxLayout profile="rlMenu_fullWidthSection" id="marketKinship" visible="false">
+                        <Text profile="rlMenu_marketTitle" id="marketKinshipTitle"/>
+                        <Text profile="rlMenu_marketHint" id="marketKinshipSummary"/>
+                        <MultiTextOption profile="rlMenu_aiQuantitySelector" id="marketKinshipSelector"
+                                         onClick="onMarketCowChanged" margin="20px 0px 0px 0px"/>
+                        <Text profile="rlMenu_marketHint" id="marketKinshipStatus"/>
+                    </BoxLayout>
+
+                    <BoxLayout profile="rlMenu_fullWidthSection" id="marketColumn">
+                        <Text profile="rlMenu_marketTitle" id="marketTitle"/>
+                        <GuiElement profile="rlMenu_infoRow" height="36px" id="marketDetailsAction">
+                            <Button profile="rlMenu_marketCandidateButton" id="marketToggleDetails" position="0px 0px"
+                                    onClick="onMarketToggleDetails">
+                                <ThreePartBitmap profile="fs25_settingsButtonBg"/>
+                            </Button>
+                        </GuiElement>
+                        <Text profile="rlMenu_marketHint" id="marketHint" text="$l10n_rl_market_compare_hint"/>
+                        <GuiElement profile="rlMenu_infoRow" id="marketNames" visible="false">
+                            <Text profile="rlMenu_marketValue" id="marketLeftName" textBold="true"/>
+                            <Text profile="rlMenu_marketValue" id="marketRightName" position="365px 0px" textBold="true"/>
+                            <Text profile="rlMenu_marketDifference" text="$l10n_rl_market_difference"/>
+                        </GuiElement>
+                        <Text profile="rlMenu_marketHint" id="marketCalvingHint" visible="false"
+                              text="$l10n_rl_market_calving_hint"/>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[1]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[1]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[1]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[1]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[1]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[2]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[2]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[2]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[2]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[2]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[3]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[3]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[3]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[3]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[3]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[4]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[4]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[4]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[4]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[4]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[5]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[5]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[5]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[5]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[5]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[6]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[6]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[6]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[6]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[6]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[7]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[7]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[7]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[7]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[7]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[8]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[8]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[8]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[8]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[8]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[9]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[9]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[9]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[9]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[9]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[10]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[10]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[10]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[10]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[10]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[11]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[11]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[11]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[11]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[11]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[12]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[12]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[12]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[12]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[12]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[13]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[13]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[13]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[13]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[13]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[14]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[14]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[14]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[14]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[14]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[15]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[15]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[15]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[15]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[15]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[16]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[16]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[16]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[16]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[16]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[17]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[17]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[17]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[17]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[17]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[18]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[18]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[18]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[18]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[18]"/>
+                        </GuiElement>
+                    </BoxLayout>
+
                     <!-- Stats grid (2x5) -->
-                    <GuiElement profile="rlMenu_animalStatsSection">
+                    <GuiElement profile="rlMenu_animalStatsSection" id="marketLegacyStats">
                         <GuiElement profile="rlMenu_statCell" id="statRow[1]" position="0px -10px">
                             <Text profile="rlMenu_animalStatLabel" id="statLabel[1]"/>
                             <Text profile="rlMenu_animalStatValue" id="statValue[1]" position="155px 0px"/>

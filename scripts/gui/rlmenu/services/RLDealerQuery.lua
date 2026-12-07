@@ -14,6 +14,112 @@ RLDealerQuery = {}
 
 local Log = RmLogging.getLogger("RLRM")
 
+RLDealerQuery.OBJECTIVES = { "all", "replacement", "fattening" }
+
+function RLDealerQuery.getStockKey(animal)
+    if animal == nil or animal.getIdentifiers == nil or animal.farmId == nil or animal.uniqueId == nil
+        or animal.birthday == nil or animal.birthday.country == nil then return nil end
+    return animal:getIdentifiers()
+end
+
+--- Use the full stock before filters, so a hidden listing still resolves as available.
+function RLDealerQuery.indexStock(items)
+    local byKey = {}
+    for _, item in ipairs(items) do
+        local animal = item.cluster
+        local key = RLDealerQuery.getStockKey(animal)
+        if key ~= nil then byKey[key] = animal end
+    end
+    return byKey
+end
+
+function RLDealerQuery.getCandidateComparison(focusedAnimal, stock, candidateKey)
+    local candidate = stock[candidateKey]
+    if focusedAnimal == nil or candidate == nil or RLDealerQuery.getStockKey(focusedAnimal) == candidateKey then
+        return nil
+    end
+    return { focusedAnimal, candidate }
+end
+
+--- Filter and rank an already narrowed cattle list without changing the source order.
+function RLDealerQuery.rankCattle(items, objective)
+    if objective ~= "replacement" and objective ~= "fattening" then return items end
+
+    local ranked = {}
+    for index, item in ipairs(items) do
+        local animal = item.animal or item.cluster
+        if animal ~= nil and (objective == "fattening" or animal.gender == "female") then
+            local genetics = animal.genetics or {}
+            -- All score components use ascending order. Missing values rank last.
+            local score
+            if objective == "replacement" then
+                score = { -(genetics.productivity or -1), -(genetics.fertility or -1),
+                    -(animal.health or -1), RLAnimalBuyService.computeBuyPrice(animal) }
+            else
+                score = { RLAnimalBuyService.getPricePerKg(animal) or math.huge,
+                    -(RLAnimalBuyService.getWeightRemaining(animal) or -1), -(genetics.quality or -1) }
+            end
+            ranked[#ranked + 1] = { item = item, index = index, score = score }
+        end
+    end
+
+    table.sort(ranked, function(left, right)
+        for index, value in ipairs(left.score) do
+            if value ~= right.score[index] then return value < right.score[index] end
+        end
+        return left.index < right.index
+    end)
+
+    local result = {}
+    for index, entry in ipairs(ranked) do
+        result[index] = entry.item
+    end
+    return result
+end
+
+local function pedigreeObservation(animal, id)
+    return { id = id, motherId = animal.motherId, fatherId = animal.fatherId, typeIndex = animal.animalTypeIndex }
+end
+
+--- Compare a market bull against live females in the current farm's cattle pens.
+function RLDealerQuery.listBullKinship(bull, farmId)
+    local rows, counts = {}, { related = 0, unrelated = 0, unknown = 0 }
+    local bullId = bull:getIdentifiers()
+    local observations = { pedigreeObservation(bull, bullId) }
+    local seen = {}
+    for _, pen in ipairs(RLAnimalQuery.listHusbandriesForFarm(farmId)) do
+        local husbandryAnimals = pen.spec_husbandryAnimals
+        if husbandryAnimals and husbandryAnimals.getClusters then
+            for _, cow in pairs(husbandryAnimals:getClusters() or {}) do
+                if cow.animalTypeIndex == AnimalType.COW and cow.gender == "female"
+                    and not cow.isDead and cow.getIdentifiers ~= nil then
+                    local cowId = cow:getIdentifiers()
+                    if not seen[cowId] then
+                        seen[cowId] = true
+                        observations[#observations + 1] = pedigreeObservation(cow, cowId)
+                        rows[#rows + 1] = { id = cowId, name = cow:getName() }
+                    end
+                end
+            end
+        end
+    end
+
+    local registry = g_rlPedigreeRegistry or RLPedigreeRegistry.new()
+    local preview = registry:withObservations(observations)
+    local policy = AnimalReproduction.getPedigreePolicy()
+    for _, row in ipairs(rows) do
+        row.decision = preview:evaluate(bullId, row.id, policy)
+        local relationship = row.decision.relationship
+        local bucket = (relationship == "unknown" or relationship == "unrelated") and relationship or "related"
+        counts[bucket] = counts[bucket] + 1
+    end
+    table.sort(rows, function(left, right)
+        if left.name ~= right.name then return left.name < right.name end
+        return left.id < right.id
+    end)
+    return rows, counts
+end
+
 -- =============================================================================
 -- Type enumeration
 -- =============================================================================

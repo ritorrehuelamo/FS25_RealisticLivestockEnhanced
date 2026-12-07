@@ -209,8 +209,8 @@ RLFilterFieldCatalog.FIELDS = {
         cmps        = NUMBER_CMPS,
         animalTypes = "all",
         monitorGated = true,
-        getter      = function(animal)
-            if not monitorActive(animal) then return nil end
+        getter      = function(animal, context)
+            if not (context and context.isDealer) and not monitorActive(animal) then return nil end
             return animal.weight
         end,
         -- Only the FLOOR is knowable: target weights are derived at runtime and vary
@@ -223,8 +223,8 @@ RLFilterFieldCatalog.FIELDS = {
         cmps        = NUMBER_CMPS,
         animalTypes = "all",
         monitorGated = true,
-        getter      = function(animal)
-            if not monitorActive(animal) then return nil end
+        getter      = function(animal, context)
+            if not (context and context.isDealer) and not monitorActive(animal) then return nil end
             return animal.health
         end,
         min          = 0,

@@ -28,25 +28,18 @@ local function getAnimalSystem()
     return g_currentMission.animalSystem
 end
 
---- Build one pedigree row. Missing parents render as a localization key
---- the frame resolves to "unknown".
----
---- Treats both string `"-1"` / `""` and numeric `0` / `-1` as unknown so
---- migration anomalies that store the sentinel as a number don't render
---- a literal "(0)" or "(-1)".
+--- Legacy saves can store missing parent IDs as strings or numbers.
+local function hasKnownParentId(id)
+    return id ~= nil and id ~= "" and id ~= "-1" and id ~= "0" and id ~= -1 and id ~= 0
+end
+
+--- Build one pedigree row. Missing parents render as a localization key.
 --- @param labelKey string
 --- @param id string|number|nil
 --- @return table row
 local function buildParentRow(labelKey, id)
-    local hasId = id ~= nil
-        and id ~= "-1" and id ~= ""
-        and id ~= 0 and id ~= -1
-    -- Explicit if/else: a `hasId and nil or "rl_ui_unknown"` ternary would
-    -- always pick the right side because `(true and nil) or "..."` evaluates
-    -- to the right side. Lua's `and/or` is not a ternary when the truthy
-    -- branch is nil.
     local row = { labelKey = labelKey }
-    if hasId then
+    if hasKnownParentId(id) then
         row.idText = tostring(id)
     else
         row.unknownKey = "rl_ui_unknown"
@@ -103,6 +96,299 @@ local function buildDiseaseRows(animal)
     if hidden > 0 then
         Log:trace("RLAnimalInfoService.buildDiseaseRows: hid %d incubating record(s) (farmId=%s uniqueId=%s)",
             hidden, tostring(animal.farmId), tostring(animal.uniqueId))
+    end
+    return rows
+end
+
+local function formatSaleValue(animal)
+    if animal.getSellPrice ~= nil then
+        local ok, value = pcall(function() return animal:getSellPrice() end)
+        if ok and type(value) == "number" then
+            return g_i18n:formatMoney(value, 0, true, false)
+        end
+    end
+    return g_i18n:getText("rl_decision_not_available")
+end
+
+local function getMarketGeneticsScore(value)
+    if type(value) ~= "number" then return nil end
+    return RLGeneticsFormatter.toNumericValue(value)
+end
+
+local function formatWeight(weight)
+    return g_i18n:formatNumber(weight, 0) .. " kg"
+end
+
+local function formatExpectedCalving(expected)
+    if expected == nil or type(expected.day) ~= "number" or type(expected.month) ~= "number"
+        or type(expected.year) ~= "number" or expected.month < 1 or expected.month > 12 then return nil end
+    return string.format("%d/%d/%d", expected.day, expected.month, expected.year + RLConstants.START_YEAR.FULL)
+end
+
+local function getFirstCalvingText(animal, subType, expected, expectedText, environment)
+    if animal.isLactating then return g_i18n:getText("rl_market_calving_lactating") end
+    if animal.isParent then return g_i18n:getText("rl_market_calving_already_calved") end
+
+    if animal.isPregnant then
+        if expectedText == nil then return g_i18n:getText("rl_decision_not_recorded") end
+        if environment == nil then return expectedText end
+        local month, year = RLCalendar.getMonthAndYear(environment)
+        local months = (expected.year - year) * 12 + expected.month - month
+        if months < 0 then return g_i18n:getText("rl_market_calving_overdue") end
+        if months == 0 then return g_i18n:getText("rl_market_calving_this_month") end
+        return string.format(g_i18n:getText("rl_market_calving_in"), g_i18n:formatNumMonth(months))
+    end
+
+    local fertility = animal.genetics and animal.genetics.fertility
+    if animal.isCastrated or (type(fertility) == "number" and fertility <= 0)
+        or (subType and subType.supportsReproduction == false) then
+        return g_i18n:getText("rl_market_calving_infertile")
+    end
+    local minAge = subType and subType.reproductionMinAgeMonth
+    local duration = subType and subType.reproductionDurationMonth
+    if type(animal.age) ~= "number" or type(minAge) ~= "number" or minAge < 0
+        or type(duration) ~= "number" or duration <= 0 then
+        return g_i18n:getText("rl_decision_not_recorded")
+    end
+
+    local earliest = math.ceil(math.max(0, minAge - animal.age) + duration)
+    return string.format(g_i18n:getText("rl_market_calving_window"), earliest, earliest + 2), true
+end
+
+--- Present the live data available in the market without reading farm history.
+function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFee, environment)
+    local age = animal.age
+    local genetics = animal.genetics or {}
+    local isCattle = animal.animalTypeIndex == AnimalType.COW
+    local isCow = isCattle and animal.gender == "female"
+    local subType = isCattle and animal.getSubType and animal:getSubType()
+    local calvingEstimated = false
+    local rows = {
+        { labelKey = "rl_decision_buy_price", valueText = g_i18n:formatMoney(buyPrice, 0, true, true) },
+        { labelKey = "rl_market_transport_fee", valueText = g_i18n:formatMoney(transportFee, 0, true, true) },
+        { labelKey = "rl_market_total_cost", valueText = g_i18n:formatMoney(buyPrice + transportFee, 0, true, true),
+            numericValue = buyPrice + transportFee },
+        { labelKey = "rl_decision_resale_value", valueText = formatSaleValue(animal) },
+    }
+
+    if type(age) == "number" then
+        rows[#rows + 1] = { labelKey = "ui_age", valueText = g_i18n:formatNumMonth(age) }
+    end
+    if animal.getHealthFactor ~= nil then
+        local health = animal:getHealthFactor() * 100
+        rows[#rows + 1] = { labelKey = "rl_market_current_health",
+            valueText = g_i18n:formatNumber(health, 0) .. " %", numericValue = health }
+    end
+
+    local fertility = not animal.isCastrated and getMarketGeneticsScore(genetics.fertility) or nil
+    if fertility ~= nil or animal.isCastrated then
+        rows[#rows + 1] = { labelKey = "rl_market_genetic_fertility", numericValue = fertility,
+            valueText = animal.isCastrated and g_i18n:getText("rl_ui_castrated") or tostring(fertility) }
+    end
+    local milk = isCattle and getMarketGeneticsScore(genetics.productivity) or nil
+    if milk ~= nil then
+        rows[#rows + 1] = { labelKey = "rl_market_milk_genetics", valueText = tostring(milk), numericValue = milk }
+    end
+    local meat = getMarketGeneticsScore(genetics.quality)
+    if meat ~= nil then
+        rows[#rows + 1] = { labelKey = "rl_market_meat_genetics", valueText = tostring(meat), numericValue = meat }
+    end
+
+    if isCattle then
+        local minAge = subType and subType.reproductionMinAgeMonth
+        if type(minAge) == "number" and minAge > 0 and not animal.isCastrated then
+            rows[#rows + 1] = { labelKey = "rl_market_breeding_age", valueText = g_i18n:formatNumMonth(minAge) }
+        end
+    end
+    if isCow then
+        local pregnant = g_i18n:getText(animal.isPregnant and "rl_ui_yes" or "rl_ui_no")
+        local expected = animal.isPregnant and animal.pregnancy and animal.pregnancy.expected
+        local expectedText = formatExpectedCalving(expected or nil)
+        if expectedText ~= nil then pregnant = string.format("%s (%s)", pregnant, expectedText) end
+        rows[#rows + 1] = { labelKey = "rl_ui_pregnant", valueText = pregnant }
+        rows[#rows + 1] = { labelKey = "rl_ui_lactating", valueText = g_i18n:getText(animal.isLactating and "rl_ui_yes" or "rl_ui_no") }
+        local calvingText
+        calvingText, calvingEstimated = getFirstCalvingText(animal, subType, expected, expectedText, environment)
+        rows[#rows + 1] = { labelKey = "rl_market_first_calving", valueText = calvingText }
+        if animal.isParent and type(animal.monthsSinceLastBirth) == "number" then
+            rows[#rows + 1] = {
+                labelKey = "rl_decision_last_birth",
+                valueText = string.format(g_i18n:getText("rl_decision_months_ago"),
+                    g_i18n:formatNumMonth(animal.monthsSinceLastBirth)),
+            }
+        end
+    end
+
+    local weight, targetWeight = animal.weight, animal.targetWeight
+    if type(weight) == "number" and weight > 0 then
+        rows[#rows + 1] = { labelKey = "rl_ui_weight", valueText = formatWeight(weight), numericValue = weight }
+        if type(targetWeight) == "number" and targetWeight > 0 then
+            local remaining = RLAnimalBuyService.getWeightRemaining(animal)
+            rows[#rows + 1] = { labelKey = "rl_market_target_weight", valueText = formatWeight(targetWeight) }
+            rows[#rows + 1] = { labelKey = "rl_market_remaining_weight",
+                valueText = formatWeight(remaining), numericValue = remaining }
+        end
+        local pricePerKg = RLAnimalBuyService.getPricePerKg(animal, buyPrice)
+        rows[#rows + 1] = { labelKey = "rl_market_price_per_kg",
+            valueText = g_i18n:formatMoney(pricePerKg, 2, true, false) .. "/kg", numericValue = pricePerKg }
+    end
+
+    return rows, calvingEstimated == true
+end
+
+local marketComparisonMetrics = {
+    rl_market_total_cost = { money = true, direction = -1 },
+    rl_market_current_health = { unit = " pp", direction = 1 },
+    rl_market_genetic_fertility = { unit = " pts", objective = "replacement", direction = 1 },
+    rl_market_milk_genetics = { unit = " pts", objective = "replacement", direction = 1 },
+    rl_market_meat_genetics = { unit = " pts", objective = "fattening", direction = 1 },
+    rl_ui_weight = { unit = " kg" },
+    rl_market_remaining_weight = { unit = " kg", objective = "fattening" },
+    rl_market_price_per_kg = { money = true, precision = 2, unit = "/kg", objective = "fattening", direction = -1 },
+}
+
+local marketSummaryCommon = {
+    rl_decision_buy_price = true,
+    rl_market_transport_fee = true,
+    rl_market_total_cost = true,
+    ui_age = true,
+    rl_market_current_health = true,
+}
+
+local marketSummaryByObjective = {
+    all = { rl_market_genetic_fertility = true, rl_market_milk_genetics = true,
+        rl_market_first_calving = true, rl_ui_weight = true },
+    replacement = { rl_market_genetic_fertility = true, rl_market_milk_genetics = true,
+        rl_ui_pregnant = true, rl_market_first_calving = true },
+    fattening = { rl_market_meat_genetics = true, rl_ui_weight = true,
+        rl_market_remaining_weight = true, rl_market_price_per_kg = true },
+}
+
+function RLAnimalInfoService.getMarketSummaryRows(rows, objective)
+    local summary = {}
+    local relevant = marketSummaryByObjective[objective] or marketSummaryByObjective.all
+    for _, row in ipairs(rows) do
+        if marketSummaryCommon[row.labelKey] or relevant[row.labelKey] then
+            summary[#summary + 1] = row
+        end
+    end
+    return summary
+end
+
+local function getMarketDifference(metric, left, right, objective)
+    if metric == nil or left == nil or right == nil then return nil end
+    local precision = metric.precision or 0
+    local scale = 10 ^ precision
+    -- Subtract at display precision so the difference agrees with the visible values.
+    local difference = math.floor(right * scale + 0.5) - math.floor(left * scale + 0.5)
+    local magnitude = math.abs(difference) / scale
+    local sign = difference > 0 and "+" or (difference < 0 and "−" or "")
+    local formatted = metric.money and g_i18n:formatMoney(magnitude, precision, true, false)
+        or g_i18n:formatNumber(magnitude, precision)
+
+    local tone = "neutral"
+    local isPriority = metric.objective ~= nil and metric.objective == objective
+        or (metric.objective == nil and metric.direction ~= nil)
+    if difference ~= 0 and isPriority then
+        if metric.direction ~= nil then
+            tone = difference * metric.direction > 0 and "favorable" or "unfavorable"
+        else
+            tone = "highlight"
+        end
+    end
+    return sign .. formatted .. (metric.unit or ""), tone
+end
+
+--- Align optional rows by label so comparing different animals preserves the meaning of each value.
+function RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows, objective)
+    local rows, byLabel, numbers = {}, {}, {}
+    for _, row in ipairs(leftRows) do
+        local entry = { labelKey = row.labelKey, left = row.valueText }
+        rows[#rows + 1] = entry
+        byLabel[row.labelKey] = entry
+        numbers[row.labelKey] = row.numericValue
+    end
+    local previousIndex = 0
+    for _, row in ipairs(rightRows) do
+        local entry = byLabel[row.labelKey]
+        if entry == nil then
+            entry = { labelKey = row.labelKey }
+            table.insert(rows, previousIndex + 1, entry)
+        end
+        entry.right = row.valueText
+        entry.difference, entry.differenceTone = getMarketDifference(marketComparisonMetrics[row.labelKey],
+            numbers[row.labelKey], row.numericValue, objective)
+        for index = previousIndex + 1, #rows do
+            if rows[index] == entry then
+                previousIndex = index
+                break
+            end
+        end
+    end
+    return rows
+end
+
+--- Combine durable decision facts with values that must remain live, notably sale price.
+local function buildDecisionRows(animal)
+    local history = nil
+    if g_rlAnimalHistoryRegistry ~= nil and animal.getIdentifiers ~= nil then history = g_rlAnimalHistoryRegistry:get(animal:getIdentifiers()) end
+    local originKey = "rl_decision_origin_unknown"
+    if history ~= nil then originKey = "rl_decision_origin_" .. (history.origin or "unknown") end
+    local geneticsText = g_i18n:getText("rl_decision_not_recorded")
+    if history ~= nil and next(history.birthGenetics or {}) ~= nil then
+        local total, count = 0, 0
+        for _, value in pairs(history.birthGenetics) do total = total + value; count = count + 1 end
+        if count > 0 then geneticsText = string.format("%d%%", math.floor((total / count) * 100 + 0.5)) end
+        if history.snapshotKind == "observed" then geneticsText = geneticsText .. " (" .. g_i18n:getText("rl_decision_observed") .. ")" end
+    end
+    local lastBirth = g_i18n:getText("rl_decision_never")
+    if history ~= nil and history.lastBirth ~= nil then lastBirth = string.format("%d/%d/%d", history.lastBirth.day, history.lastBirth.month, history.lastBirth.year) end
+    local diseaseText = g_i18n:getText("rl_decision_none")
+    if history ~= nil and next(history.diseases or {}) ~= nil then
+        local count = 0; for _, value in pairs(history.diseases) do count = count + value end
+        diseaseText = string.format("%d", count)
+    end
+    local latestHealth = g_i18n:getText("rl_decision_none")
+    if history ~= nil and #(history.healthEvents or {}) > 0 then
+        local event = history.healthEvents[#history.healthEvents]
+        latestHealth = string.format("%s: %s", event.disease, event.outcome)
+        if event.immunityMonths ~= nil and event.immunityMonths > 0 then latestHealth = latestHealth .. string.format(" (%.1fm)", event.immunityMonths) end
+    end
+    local traceable, total = 0, 0
+    if g_currentMission ~= nil and g_currentMission.husbandrySystem ~= nil then
+        for _, pen in pairs(g_currentMission.husbandrySystem.placeables or {}) do
+            for _, candidate in pairs(pen:getClusters() or {}) do
+                if candidate.farmId == animal.farmId then
+                    total = total + 1
+                    if hasKnownParentId(candidate.motherId) and hasKnownParentId(candidate.fatherId) then
+                        traceable = traceable + 1
+                    end
+                end
+            end
+        end
+    end
+    local rows = {
+        { labelKey = "rl_decision_origin", valueKey = originKey },
+        { labelKey = "rl_decision_sale_value", valueText = formatSaleValue(animal) },
+        { labelKey = "rl_decision_birth_genetics", valueText = geneticsText },
+        { labelKey = "rl_decision_births", valueText = tostring(history and history.births or 0) },
+        { labelKey = "rl_decision_offspring", valueText = tostring(history and history.offspring or 0) },
+        { labelKey = "rl_decision_last_birth", valueText = lastBirth },
+        { labelKey = "rl_decision_health_history", valueText = diseaseText },
+        { labelKey = "rl_decision_latest_health", valueText = latestHealth },
+        { labelKey = "rl_decision_traceability", valueText = string.format("%d/%d", traceable, total) },
+    }
+    local purchase = history and history.purchase
+    if purchase ~= nil then
+        local transportLabel = purchase.transportMode == "ownTrailer" and "rl_decision_own_transport" or "rl_decision_paid_transport"
+        rows[10] = { labelKey = "rl_decision_paid_price",
+            valueText = g_i18n:formatMoney(purchase.priceCents / 100, 2, true, false) }
+        rows[11] = { labelKey = transportLabel,
+            valueText = g_i18n:formatMoney(purchase.transportCents / 100, 2, true, false) }
+        rows[12] = { labelKey = "rl_decision_acquisition_cost",
+            valueText = g_i18n:formatMoney((purchase.priceCents + purchase.transportCents) / 100, 2, true, false) }
+    elseif history ~= nil and history.origin == "purchased" then
+        rows[10] = { labelKey = "rl_decision_acquisition_cost", valueKey = "rl_decision_not_recorded" }
     end
     return rows
 end
@@ -317,8 +603,9 @@ end
 ---
 --- @param animal table|nil
 --- @param husbandry table|nil
+--- @param includeFarmDecisionRows boolean|nil Pass false when the frame has no farm decision panel.
 --- @return table|nil display, nil if animal is nil
-function RLAnimalInfoService.getAnimalDisplay(animal, husbandry)
+function RLAnimalInfoService.getAnimalDisplay(animal, husbandry, includeFarmDecisionRows)
     if animal == nil then
         Log:trace("RLAnimalInfoService.getAnimalDisplay: nil animal")
         return nil
@@ -408,12 +695,23 @@ function RLAnimalInfoService.getAnimalDisplay(animal, husbandry)
     elseif visual ~= nil and visual.store ~= nil and visual.store.description ~= nil then
         -- Nil-husbandry fallback for the Buy tab: use the breed lore text
         -- from the visual config (visual.store.description).
-        description = visual.store.description
+        -- The base loader can resolve this mod string against the game's translation file.
+        description = visual.store.description:gsub("Missing 'rl_descriptionCowReproduction' in l10n_[%w_%-]+%.xml", function()
+            return g_i18n:getText("rl_descriptionCowReproduction")
+        end)
     end
 
     local geneticsRows = {}
     if RLGeneticsFormatter ~= nil and RLGeneticsFormatter.format ~= nil then
         geneticsRows = RLGeneticsFormatter.format(animal.genetics, animal.animalTypeIndex, animal.subType)
+    end
+    if animal.isCastrated then
+        for index, row in ipairs(geneticsRows) do
+            if row.labelKey == "rl_ui_fertility" then
+                geneticsRows[index] = { labelKey = "rl_decision_reproduction", valueText = g_i18n:getText("rl_decision_reproduction_disabled"), colorKey = "neutral" }
+                break
+            end
+        end
     end
 
     local hasMonitor = animal.monitor ~= nil
@@ -429,6 +727,7 @@ function RLAnimalInfoService.getAnimalDisplay(animal, husbandry)
         pedigreeFather       = buildParentRow("rl_ui_father", animal.fatherId),
         pedigreeChildren     = buildChildrenRow(animal),
         geneticsRows         = geneticsRows,
+        decisionRows         = includeFarmDecisionRows ~= false and buildDecisionRows(animal) or nil,
         hasMonitor           = hasMonitor,
         inputRows            = hasMonitor and buildInputRows(animal) or {},
         outputRows           = hasMonitor and buildOutputRows(animal) or {},

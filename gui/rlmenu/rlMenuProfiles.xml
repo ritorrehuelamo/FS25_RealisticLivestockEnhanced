@@ -390,6 +390,65 @@
         <height value="28px"/>
     </Profile>
 
+    <Profile name="rlMenu_decisionLabel" extends="rlMenu_animalStatLabel">
+        <width value="245px"/>
+        <textMaxWidth value="245px"/>
+        <textUpperCase value="false"/>
+    </Profile>
+
+    <Profile name="rlMenu_decisionValue" extends="rlMenu_animalStatValue">
+        <position value="255px 0px"/>
+        <width value="385px"/>
+        <textMaxWidth value="385px"/>
+        <textUpperCase value="false"/>
+    </Profile>
+
+    <Profile name="rlMenu_marketTitle" extends="rlMenu_animalSectionHeader">
+        <height value="28px"/>
+        <margin value="0px 0px 0px 0px"/>
+    </Profile>
+
+    <Profile name="rlMenu_marketHint" extends="fs25_textGrey" with="anchorTopStretchingX">
+        <height value="28px"/>
+        <textSize value="14px"/>
+        <textMaxWidth value="640px"/>
+        <textUpperCase value="false"/>
+    </Profile>
+
+    <Profile name="rlMenu_marketValue" extends="rlMenu_decisionValue">
+        <position value="225px 0px"/>
+        <width value="130px"/>
+        <textMaxWidth value="130px"/>
+    </Profile>
+
+    <Profile name="rlMenu_marketLabel" extends="rlMenu_decisionLabel">
+        <width value="215px"/>
+        <textMaxWidth value="215px"/>
+    </Profile>
+
+    <Profile name="rlMenu_marketDifference" extends="rlMenu_marketValue">
+        <position value="510px 0px"/>
+        <textBold value="true"/>
+    </Profile>
+
+    <Profile name="rlMenu_marketCandidateButton" extends="rl_settingsButton" with="anchorTopLeft pivotTopLeft">
+        <size value="165px 32px"/>
+        <position value="20px 0px"/>
+        <textResizeWidth value="150px"/>
+        <textSize value="14px"/>
+        <textUpperCase value="false"/>
+    </Profile>
+
+    <Profile name="rlMenu_decisionMultilineRow" extends="rlMenu_infoRow">
+        <height value="48px"/>
+    </Profile>
+
+    <Profile name="rlMenu_decisionMultilineValue" extends="rlMenu_decisionValue">
+        <height value="48px"/>
+        <textMaxNumLines value="2"/>
+        <textVerticalAlignment value="top"/>
+    </Profile>
+
     <!--
         Pedigree text line (flow child in column BoxLayout).
         Single-line, 14px, stretches to column width.
@@ -410,6 +469,10 @@
         <height value="120px"/>
         <flowDirection value="vertical"/>
         <autoValidateLayout value="true"/>
+    </Profile>
+
+    <Profile name="rlMenu_decisionSection" extends="rlMenu_fullWidthSection">
+        <height value="310px"/>
     </Profile>
 
     <!--

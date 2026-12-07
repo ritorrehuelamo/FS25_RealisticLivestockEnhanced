@@ -40,3 +40,11 @@ local cycle = registry({
 })
 assert(cycle:relationship("cycleA", "cycleB") == "direct")
 assert(cycle:relationship("cycleA", "missing") == "unknown")
+
+local observed = family:withObservations({
+    { id = "bull", fatherId = "grandfather", typeIndex = 1 },
+    { id = "unrelated", fatherId = "bull", typeIndex = 1 },
+})
+assert(observed:relationship("bull", "mother") == "direct", "known father remains usable when the mother is unknown")
+assert(observed:relationship("bull", "unrelated") == "unknown", "a preview cannot overwrite saved ancestry")
+assert(family:get("bull") == nil, "preview observations must not change the saved registry")

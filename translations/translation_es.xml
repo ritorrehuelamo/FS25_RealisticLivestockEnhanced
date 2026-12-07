@@ -778,7 +778,7 @@
         <!-- Filters tab list -->
         <text name="rl_menu_filters_quick_filter_title" text="Filtro rápido"/>
         <text name="rl_ui_qf_saveFilter" text="Guardar filtro"/>
-        <text name="rl_ui_qf_saveDropsValue" text="Los filtros guardados no admiten Valor; esta condición no se conservará."/>
+        <text name="rl_ui_qf_saveDropsValue" text="Los rangos de precio, precio por kilo y peso por ganar solo están disponibles en el filtro rápido."/>
         <text name="rl_menu_filters_empty" text="Aún no hay filtros guardados"/>
         <text name="rl_menu_filters_empty_no_farm" text="Necesitas una granja para guardar filtros"/>
         <text name="rl_menu_filters_new_button" text="Nuevo filtro"/>
@@ -955,5 +955,81 @@
         <text name="rl_pedigree_direct" text="Cría bloqueada: se detectó parentesco directo."/>
         <text name="rl_pedigree_close" text="Cría bloqueada: se detectó parentesco cercano."/>
         <text name="rl_pedigree_extended" text="Aviso de pedigrí: se detectó parentesco extendido."/>
+        <text name="rl_settings_autoNameLivestock_label" text="Nombres automáticos de ganado"/>
+        <text name="rl_settings_autoNameLivestock_tooltip" text="Nombra el ganado sin nombre como raza e identificador. Conserva los nombres manuales."/>
+        <!-- Ficha de decisión del animal -->
+        <text name="rl_decision_header" text="Ficha de selección"/>
+        <text name="rl_decision_buy_header" text="Ficha de compra"/>
+        <text name="rl_decision_buy_price" text="Precio de compra"/>
+        <text name="rl_decision_resale_value" text="Valor de reventa actual"/>
+        <text name="rl_decision_months_ago" text="Hace %s" tag="format"/>
+        <text name="rl_market_compare_title" text="Comparar animales"/>
+        <text name="rl_market_transport_fee" text="Transporte"/>
+        <text name="rl_market_show_details" text="Ver ficha completa"/>
+        <text name="rl_market_show_summary" text="Ver resumen"/>
+        <text name="rl_market_difference" text="Der. − izq."/>
+        <text name="rl_market_compare_hint" text="Marca dos animales en la lista para compararlos."/>
+        <text name="rl_market_total_cost" text="Coste total de compra"/>
+        <text name="rl_market_current_health" text="Salud actual"/>
+        <text name="rl_market_genetic_fertility" text="Fertilidad genética"/>
+        <text name="rl_market_milk_genetics" text="Genética lechera"/>
+        <text name="rl_market_meat_genetics" text="Calidad cárnica genética"/>
+        <text name="rl_market_breeding_age" text="Edad mínima de cría"/>
+        <text name="rl_market_first_calving" text="Hasta el primer parto"/>
+        <text name="rl_market_calving_lactating" text="Ya en lactación"/>
+        <text name="rl_market_calving_already_calved" text="Ya ha parido"/>
+        <text name="rl_market_calving_overdue" text="Mes previsto pasado"/>
+        <text name="rl_market_calving_this_month" text="Este mes"/>
+        <text name="rl_market_calving_in" text="En %s" tag="format"/>
+        <text name="rl_market_calving_infertile" text="Sin aptitud de cría"/>
+        <text name="rl_market_calving_window" text="%d–%d meses" tag="format"/>
+        <text name="rl_market_calving_hint" text="Rango con gestación normal y cubrición en los dos primeros meses aptos."/>
+        <text name="rl_market_target_weight" text="Peso objetivo"/>
+        <text name="rl_market_remaining_weight" text="Peso hasta el objetivo"/>
+        <text name="rl_market_price_per_kg" text="Precio por kilo vivo"/>
+        <text name="rl_market_objective_label" text="Objetivo de compra"/>
+        <text name="rl_market_candidates" text="Candidatos"/>
+        <text name="rl_market_candidate_empty" text="Sin candidatos guardados"/>
+        <text name="rl_market_candidate_unavailable" text="No disponible · %s" tag="format"/>
+        <text name="rl_market_candidate_save" text="Guardar animal resaltado"/>
+        <text name="rl_market_candidate_saved" text="Animal guardado"/>
+        <text name="rl_market_candidate_remove" text="Quitar candidato"/>
+        <text name="rl_market_candidate_compare" text="Comparar"/>
+        <text name="rl_market_candidate_stop" text="Dejar de comparar"/>
+        <text name="rl_market_objective_all" text="Todo el ganado"/>
+        <text name="rl_market_objective_replacement" text="Reposición lechera"/>
+        <text name="rl_market_objective_fattening" text="Engorde"/>
+        <text name="rl_market_kinship_title" text="Parentesco de %s con tu granja" tag="format"/>
+        <text name="rl_market_kinship_summary" text="Con parentesco: %d · Sin indicios: %d · Datos insuficientes: %d" tag="format"/>
+        <text name="rl_market_kinship_no_cows" text="Tu granja no tiene hembras bovinas para comparar."/>
+        <text name="rl_market_kinship_direct" text="Parentesco directo o entre hermanos"/>
+        <text name="rl_market_kinship_close" text="Parentesco cercano"/>
+        <text name="rl_market_kinship_extended" text="Parentesco lejano"/>
+        <text name="rl_market_kinship_unrelated" text="Sin parentesco detectado en tres generaciones"/>
+        <text name="rl_market_kinship_unknown" text="Pedigrí insuficiente para verificar el parentesco"/>
+        <text name="rl_market_kinship_blocked" text="%s · Cruce bloqueado por la política de cría" tag="format"/>
+        <text name="rl_decision_origin" text="Origen"/>
+        <text name="rl_decision_sale_value" text="Valor de venta actual"/>
+        <text name="rl_decision_paid_price" text="Precio pagado"/>
+        <text name="rl_decision_paid_transport" text="Transporte pagado"/>
+        <text name="rl_decision_own_transport" text="Transporte propio"/>
+        <text name="rl_decision_acquisition_cost" text="Coste de entrada"/>
+        <text name="rl_decision_birth_genetics" text="Genética al nacer"/>
+        <text name="rl_decision_births" text="Partos"/>
+        <text name="rl_decision_offspring" text="Crías nacidas"/>
+        <text name="rl_decision_last_birth" text="Último parto"/>
+        <text name="rl_decision_health_history" text="Eventos de salud"/>
+        <text name="rl_decision_origin_born" text="Nacido en la granja"/>
+        <text name="rl_decision_origin_purchased" text="Comprado"/>
+        <text name="rl_decision_origin_unknown" text="Desconocido"/>
+        <text name="rl_decision_not_recorded" text="Sin registrar"/>
+        <text name="rl_decision_not_available" text="No disponible"/>
+        <text name="rl_decision_observed" text="observada"/>
+        <text name="rl_decision_never" text="Nunca"/>
+        <text name="rl_decision_none" text="Ninguno"/>
+        <text name="rl_decision_traceability" text="Con ambos padres (granja)"/>
+        <text name="rl_decision_reproduction" text="Reproducción"/>
+        <text name="rl_decision_reproduction_disabled" text="Novillo — reproducción desactivada"/>
+        <text name="rl_decision_latest_health" text="Último evento sanitario"/>
     </texts>
 </l10n>

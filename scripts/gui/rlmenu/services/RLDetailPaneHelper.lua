@@ -36,6 +36,7 @@ RLDetailPaneHelper.NUM_CONDITION_ROWS = 5
 RLDetailPaneHelper.NUM_FOOD_ROWS      = 5
 RLDetailPaneHelper.NUM_STAT_ROWS      = 10
 RLDetailPaneHelper.NUM_GENETICS_ROWS  = 6
+RLDetailPaneHelper.NUM_DECISION_ROWS  = 12
 RLDetailPaneHelper.NUM_DISEASE_ROWS   = 5
 RLDetailPaneHelper.NUM_INPUT_ROWS     = 3
 RLDetailPaneHelper.NUM_OUTPUT_ROWS    = 5
@@ -344,7 +345,7 @@ function RLDetailPaneHelper.updateAnimalDisplay(frame, animal, husbandry)
 
     local display
     if animal ~= nil then
-        display = RLAnimalInfoService.getAnimalDisplay(animal, husbandry)
+        display = RLAnimalInfoService.getAnimalDisplay(animal, husbandry, frame.decisionRow ~= nil)
     end
 
     if display == nil then
@@ -395,7 +396,7 @@ function RLDetailPaneHelper.updateAnimalDisplay(frame, animal, husbandry)
                     frame.geneticsLabel[index]:setText(g_i18n:getText(data.labelKey))
                 end
                 if frame.geneticsValue and frame.geneticsValue[index] then
-                    local bucketText = g_i18n:getText(data.valueKey)
+                    local bucketText = data.valueText or g_i18n:getText(data.valueKey)
                     local valueText
                     if data.numericValue ~= nil then
                         valueText = string.format("%d - %s", data.numericValue, bucketText)
@@ -416,6 +417,22 @@ function RLDetailPaneHelper.updateAnimalDisplay(frame, animal, husbandry)
                 end
             end
         end
+    end
+
+    -- Selection facts for farm animals.
+    if frame.decisionRow ~= nil then
+        local height = frame.decisionTitle.size[2]
+        for index = 1, RLDetailPaneHelper.NUM_DECISION_ROWS do
+            local data = (display.decisionRows or {})[index]
+            local row = frame.decisionRow[index]
+            if row ~= nil then row:setVisible(data ~= nil) end
+            if data ~= nil then
+                if row ~= nil then height = height + row.size[2] end
+                if frame.decisionLabel and frame.decisionLabel[index] then frame.decisionLabel[index]:setText(g_i18n:getText(data.labelKey)) end
+                if frame.decisionValue and frame.decisionValue[index] then frame.decisionValue[index]:setText(data.valueText or g_i18n:getText(data.valueKey)) end
+            end
+        end
+        frame.decisionColumn:setSize(nil, height)
     end
 
     -- Disease rows
@@ -490,6 +507,7 @@ function RLDetailPaneHelper.updateAnimalDisplay(frame, animal, husbandry)
     if frame.geneticsColumn ~= nil and frame.geneticsColumn.invalidateLayout ~= nil then
         frame.geneticsColumn:invalidateLayout()
     end
+    if frame.decisionColumn ~= nil and frame.decisionColumn.invalidateLayout ~= nil then frame.decisionColumn:invalidateLayout() end
     if hasDiseases and frame.diseaseColumn ~= nil and frame.diseaseColumn.invalidateLayout ~= nil then
         frame.diseaseColumn:invalidateLayout()
     end

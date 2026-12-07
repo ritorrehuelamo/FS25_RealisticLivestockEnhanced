@@ -17,7 +17,7 @@ RLPedigreeRegistry.POLICY = {
 }
 
 local function isKnownId(value)
-    return type(value) == "string" and value ~= "" and value ~= "-1"
+    return type(value) == "string" and value ~= "" and value ~= "-1" and value ~= "0"
 end
 
 local function copyRecord(record)
@@ -64,6 +64,18 @@ function RLPedigreeRegistry:get(id)
     return record ~= nil and copyRecord(record) or nil
 end
 
+--- Read-only preview of the saved pedigree with currently visible animals added.
+function RLPedigreeRegistry:withObservations(observations)
+    local preview = RLPedigreeRegistry.new()
+    setmetatable(preview.records, { __index = self.records })
+    for _, record in ipairs(observations) do
+        if preview.records[record.id] == nil then
+            preview:record(record)
+        end
+    end
+    return preview
+end
+
 function RLPedigreeRegistry:recordsSorted()
     local records = {}
     for _, record in pairs(self.records) do table.insert(records, copyRecord(record)) end
@@ -87,18 +99,19 @@ function RLPedigreeRegistry:_ancestors(id, maxDepth)
                 unknown = true
             else
                 local parents = { record.motherId, record.fatherId }
-                local foundParent = false
-                for _, parentId in ipairs(parents) do
+                -- A missing mother must not hide a known father from the traversal.
+                for index = 1, 2 do
+                    local parentId = parents[index]
                     if isKnownId(parentId) then
-                        foundParent = true
                         local depth = current.depth + 1
                         if ancestors[parentId] == nil or depth < ancestors[parentId] then
                             ancestors[parentId] = depth
                             table.insert(queue, { id = parentId, depth = depth })
                         end
+                    else
+                        unknown = true
                     end
                 end
-                if not foundParent then unknown = true end
             end
         end
     end

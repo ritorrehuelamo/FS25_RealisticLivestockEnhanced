@@ -79,9 +79,9 @@ local function convertSliderRow(filter, appendChild)
 
     -- Dropped: the catalog has no `getSellPrice`, and the QF buy-mode markup is dialog-layer
     -- only, so saving the raw value would silently match different animals across the frames.
-    if (not filter.isLayered) and filter.target == "getSellPrice" then
-        Log:trace("RLQuickFilterToSavedFilter.convertSliderRow: getSellPrice narrowed (left=%d right=%d); dropping with warning",
-            left, right)
+    if filter.marketMetric or (not filter.isLayered and filter.target == "getSellPrice") then
+        Log:trace("RLQuickFilterToSavedFilter.convertSliderRow: %s narrowed (left=%d right=%d); dropping with warning",
+            filter.target, left, right)
         return true
     end
 

@@ -363,6 +363,59 @@
 
                     </BoxLayout>
 
+                    <!-- ===== Selection record ===== -->
+                    <BoxLayout profile="rlMenu_decisionSection" id="decisionColumn">
+                        <Text profile="rlMenu_marketTitle" id="decisionTitle" text="$l10n_rl_decision_header"/>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[1]">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[1]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[1]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[2]">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[2]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[2]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[3]">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[3]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[3]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[4]">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[4]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[4]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[5]">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[5]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[5]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[6]">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[6]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[6]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[7]">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[7]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[7]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_decisionMultilineRow" id="decisionRow[8]">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[8]"/>
+                            <Text profile="rlMenu_decisionMultilineValue" id="decisionValue[8]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[9]">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[9]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[9]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[10]" visible="false">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[10]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[10]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[11]" visible="false">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[11]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[11]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[12]" visible="false">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[12]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[12]"/>
+                        </GuiElement>
+                    </BoxLayout>
+
                     <!-- ===== Disease section (hidden when no diseases) ===== -->
                     <BoxLayout profile="rlMenu_animalColumnLayout" id="diseaseColumn">
                         <Text profile="rlMenu_animalSectionHeader" text="$l10n_rl_menu_info_diseases_header"/>

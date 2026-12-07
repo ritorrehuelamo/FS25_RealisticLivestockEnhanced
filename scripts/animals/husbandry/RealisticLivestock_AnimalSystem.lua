@@ -1106,6 +1106,7 @@ end
 ---@return boolean|nil false when neither animal-system file exists, nil with no savegame directory
 function AnimalSystem:loadFromXMLFile()
 
+    self.rlMarketCandidateLists = {}
     if g_currentMission.missionInfo == nil or g_currentMission.missionInfo.savegameDirectory == nil then
         Log:trace("AnimalSystem:loadFromXMLFile: no savegame directory; nothing loaded")
         return
@@ -1135,6 +1136,8 @@ function AnimalSystem:loadFromXMLFile()
     RLSettings.loadDealerSaleFromXMLFile()
     RLSettings.loadDiseaseOverridesFromXMLFile()
     RLSettings.loadPedigreeFromXMLFile()
+    RLSettings.loadAnimalIdMigrationAuditFromXMLFile()
+    RLSettings.loadAnimalHistoryFromXMLFile()
     RLDealerSaleApply.resetBaseline()
     RLDealerSaleApply.applyToLiveSubTypes()
 
@@ -1144,6 +1147,7 @@ function AnimalSystem:loadFromXMLFile()
     end
 
 
+    self.rlMarketCandidateLists = RLMarketCandidateLists.loadFromXMLFile(xmlFile, rootKey)
     local hasData = false
 
 
@@ -1209,6 +1213,7 @@ function AnimalSystem:loadFromXMLFile()
 
             table.insert(self.animals[animalTypeIndex], animal)
             animal:recordPedigree()
+            animal:recordDecisionHistory()
         end
 
     end)
@@ -1233,6 +1238,7 @@ function AnimalSystem:loadFromXMLFile()
             local animalTypeIndex = animal.animalTypeIndex
             table.insert(self.aiAnimals[animalTypeIndex], animal)
             animal:recordPedigree()
+            animal:recordDecisionHistory()
 
         end
 
@@ -1352,6 +1358,7 @@ function AnimalSystem:saveToXMLFile(_)
 
     end)
 
+    RLMarketCandidateLists.saveToXMLFile(xmlFile, "rm_RlAnimalSystem", self.rlMarketCandidateLists or {})
     xmlFile:save(false, true)
     xmlFile:delete()
 
