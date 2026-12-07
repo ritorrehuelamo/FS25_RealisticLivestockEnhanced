@@ -7,6 +7,7 @@ local previousAnimalType = AnimalType
 local previousHistory = g_rlAnimalHistoryRegistry
 local previousGeneticsFormatter = RLGeneticsFormatter
 local previousConstants = RLConstants
+local previousCalendar = RLCalendar
 
 local function noOp() end
 RmLogging = { getLogger = function() return { debug = noOp, trace = noOp } end }
@@ -16,6 +17,8 @@ RLConstants = { START_YEAR = { FULL = 2000 } }
 g_i18n = {
     getText = function(_, key)
         if key == "rl_decision_months_ago" then return "%s ago" end
+        if key == "rl_market_calving_window" then return "%d–%d months" end
+        if key == "rl_market_calving_in" then return "In %s" end
         return key
     end,
     formatNumMonth = function(_, age) return tostring(age) end,
@@ -25,6 +28,7 @@ g_i18n = {
 
 dofile("scripts/gui/rlmenu/services/RLAnimalInfoService.lua")
 dofile("scripts/gui/rlmenu/services/RLAnimalBuyService.lua")
+dofile("scripts/utils/RLCalendar.lua")
 
 local selected = { farmId = 1, motherId = "-1", fatherId = "-1" }
 local clusters = {
@@ -89,6 +93,27 @@ local replacement = byLabel(RLAnimalInfoService.alignMarketDecisionRows(cowRows,
 local fattening = byLabel(RLAnimalInfoService.alignMarketDecisionRows(secondCowRows, cowRows, "fattening"))
 local singleAnimal = byLabel(RLAnimalInfoService.alignMarketDecisionRows(cowRows, {}))
 
+local heifer = {
+    animalTypeIndex = AnimalType.COW, gender = "female", age = 12,
+    genetics = { fertility = 1.0 },
+    getSubType = function() return { supportsReproduction = true,
+        reproductionMinAgeMonth = 18, reproductionDurationMonth = 9 } end,
+}
+local heiferRows, heiferEstimated = RLAnimalInfoService.getMarketDecisionRows(heifer, 100, 25)
+assert(heiferEstimated and byLabel(heiferRows).rl_market_first_calving.valueText == "15–17 months")
+heifer.age = 21
+heiferRows = RLAnimalInfoService.getMarketDecisionRows(heifer, 100, 25)
+assert(byLabel(heiferRows).rl_market_first_calving.valueText == "9–11 months")
+heifer.isPregnant = true
+heifer.pregnancy = { expected = { day = 15, month = 2, year = 3 } }
+heiferRows, heiferEstimated = RLAnimalInfoService.getMarketDecisionRows(heifer, 100, 25,
+    { currentPeriod = 10, currentYear = 2 })
+assert(not heiferEstimated and byLabel(heiferRows).rl_market_first_calving.valueText == "In 2")
+assert(byLabel(heiferRows).rl_ui_pregnant.valueText == "rl_ui_yes (15/2/2003)")
+heifer.isPregnant, heifer.genetics.fertility = false, 0
+heiferRows, heiferEstimated = RLAnimalInfoService.getMarketDecisionRows(heifer, 100, 25)
+assert(not heiferEstimated and byLabel(heiferRows).rl_market_first_calving.valueText == "rl_market_calving_infertile")
+
 g_rlAnimalHistoryRegistry = {
     get = function() return {
         origin = "purchased", purchase = { priceCents = 48000, transportCents = 0, transportMode = "ownTrailer" },
@@ -105,6 +130,7 @@ AnimalType = previousAnimalType
 g_rlAnimalHistoryRegistry = previousHistory
 RLGeneticsFormatter = previousGeneticsFormatter
 RLConstants = previousConstants
+RLCalendar = previousCalendar
 
 assert(display.pedigreeMother.unknownKey == "rl_ui_unknown")
 assert(display.pedigreeFather.unknownKey == "rl_ui_unknown")
@@ -113,6 +139,7 @@ assert(marketRows.rl_decision_buy_price.valueText == "125")
 assert(marketRows.rl_market_total_cost.valueText == "150")
 assert(marketRows.rl_decision_resale_value.valueText == "100")
 assert(marketRows.rl_ui_lactating.valueText == "rl_ui_yes")
+assert(marketRows.rl_market_first_calving.valueText == "rl_market_calving_lactating")
 assert(marketRows.rl_ui_pregnant.valueText == "rl_ui_yes (15/8/2002)")
 assert(marketRows.rl_decision_last_birth.valueText == "3 ago")
 assert(marketRows.rl_market_current_health.valueText == "75 %")
@@ -124,6 +151,7 @@ assert(bullRows.rl_market_total_cost.valueText == "75")
 assert(bullRows.rl_decision_resale_value.valueText == "rl_decision_not_available")
 assert(bullRows.rl_ui_lactating == nil)
 assert(bullRows.rl_decision_last_birth == nil)
+assert(bullRows.rl_market_first_calving == nil)
 assert(bullRows.rl_market_price_per_kg == nil)
 assert(compared.rl_market_genetic_fertility.left == "rl_ui_castrated")
 assert(compared.rl_market_genetic_fertility.right == "70")

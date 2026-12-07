@@ -972,6 +972,15 @@
         <text name="rl_market_milk_genetics" text="Genética lechera"/>
         <text name="rl_market_meat_genetics" text="Calidad cárnica genética"/>
         <text name="rl_market_breeding_age" text="Edad mínima de cría"/>
+        <text name="rl_market_first_calving" text="Hasta el primer parto"/>
+        <text name="rl_market_calving_lactating" text="Ya en lactación"/>
+        <text name="rl_market_calving_already_calved" text="Ya ha parido"/>
+        <text name="rl_market_calving_overdue" text="Mes previsto pasado"/>
+        <text name="rl_market_calving_this_month" text="Este mes"/>
+        <text name="rl_market_calving_in" text="En %s" tag="format"/>
+        <text name="rl_market_calving_infertile" text="Sin aptitud de cría"/>
+        <text name="rl_market_calving_window" text="%d–%d meses" tag="format"/>
+        <text name="rl_market_calving_hint" text="Rango con gestación normal y cubrición en los dos primeros meses aptos."/>
         <text name="rl_market_target_weight" text="Peso objetivo"/>
         <text name="rl_market_remaining_weight" text="Peso hasta el objetivo"/>
         <text name="rl_market_price_per_kg" text="Precio por kilo vivo"/>

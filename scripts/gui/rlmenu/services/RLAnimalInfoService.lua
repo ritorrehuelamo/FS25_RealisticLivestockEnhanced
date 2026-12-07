@@ -119,12 +119,50 @@ local function formatWeight(weight)
     return g_i18n:formatNumber(weight, 0) .. " kg"
 end
 
+local function formatExpectedCalving(expected)
+    if expected == nil or type(expected.day) ~= "number" or type(expected.month) ~= "number"
+        or type(expected.year) ~= "number" or expected.month < 1 or expected.month > 12 then return nil end
+    return string.format("%d/%d/%d", expected.day, expected.month, expected.year + RLConstants.START_YEAR.FULL)
+end
+
+local function getFirstCalvingText(animal, subType, expected, expectedText, environment)
+    if animal.isLactating then return g_i18n:getText("rl_market_calving_lactating") end
+    if animal.isParent then return g_i18n:getText("rl_market_calving_already_calved") end
+
+    if animal.isPregnant then
+        if expectedText == nil then return g_i18n:getText("rl_decision_not_recorded") end
+        if environment == nil then return expectedText end
+        local month, year = RLCalendar.getMonthAndYear(environment)
+        local months = (expected.year - year) * 12 + expected.month - month
+        if months < 0 then return g_i18n:getText("rl_market_calving_overdue") end
+        if months == 0 then return g_i18n:getText("rl_market_calving_this_month") end
+        return string.format(g_i18n:getText("rl_market_calving_in"), g_i18n:formatNumMonth(months))
+    end
+
+    local fertility = animal.genetics and animal.genetics.fertility
+    if animal.isCastrated or (type(fertility) == "number" and fertility <= 0)
+        or (subType and subType.supportsReproduction == false) then
+        return g_i18n:getText("rl_market_calving_infertile")
+    end
+    local minAge = subType and subType.reproductionMinAgeMonth
+    local duration = subType and subType.reproductionDurationMonth
+    if type(animal.age) ~= "number" or type(minAge) ~= "number" or minAge < 0
+        or type(duration) ~= "number" or duration <= 0 then
+        return g_i18n:getText("rl_decision_not_recorded")
+    end
+
+    local earliest = math.ceil(math.max(0, minAge - animal.age) + duration)
+    return string.format(g_i18n:getText("rl_market_calving_window"), earliest, earliest + 2), true
+end
+
 --- Present the live data available in the market without reading farm history.
-function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFee)
+function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFee, environment)
     local age = animal.age
     local genetics = animal.genetics or {}
     local isCattle = animal.animalTypeIndex == AnimalType.COW
     local isCow = isCattle and animal.gender == "female"
+    local subType = isCattle and animal.getSubType and animal:getSubType()
+    local calvingEstimated = false
     local rows = {
         { labelKey = "rl_decision_buy_price", valueText = g_i18n:formatMoney(buyPrice, 0, true, true) },
         { labelKey = "shop_transportationFee", valueText = g_i18n:formatMoney(transportFee, 0, true, true) },
@@ -157,7 +195,6 @@ function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFe
     end
 
     if isCattle then
-        local subType = animal.getSubType and animal:getSubType()
         local minAge = subType and subType.reproductionMinAgeMonth
         if type(minAge) == "number" and minAge > 0 and not animal.isCastrated then
             rows[#rows + 1] = { labelKey = "rl_market_breeding_age", valueText = g_i18n:formatNumMonth(minAge) }
@@ -166,12 +203,13 @@ function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFe
     if isCow then
         local pregnant = g_i18n:getText(animal.isPregnant and "rl_ui_yes" or "rl_ui_no")
         local expected = animal.isPregnant and animal.pregnancy and animal.pregnancy.expected
-        if expected and expected.day and expected.month and expected.year then
-            pregnant = string.format("%s (%d/%d/%d)", pregnant, expected.day, expected.month,
-                expected.year + RLConstants.START_YEAR.FULL)
-        end
+        local expectedText = formatExpectedCalving(expected or nil)
+        if expectedText ~= nil then pregnant = string.format("%s (%s)", pregnant, expectedText) end
         rows[#rows + 1] = { labelKey = "rl_ui_pregnant", valueText = pregnant }
         rows[#rows + 1] = { labelKey = "rl_ui_lactating", valueText = g_i18n:getText(animal.isLactating and "rl_ui_yes" or "rl_ui_no") }
+        local calvingText
+        calvingText, calvingEstimated = getFirstCalvingText(animal, subType, expected, expectedText, environment)
+        rows[#rows + 1] = { labelKey = "rl_market_first_calving", valueText = calvingText }
         if animal.isParent and type(animal.monthsSinceLastBirth) == "number" then
             rows[#rows + 1] = {
                 labelKey = "rl_decision_last_birth",
@@ -195,7 +233,7 @@ function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFe
             valueText = g_i18n:formatMoney(pricePerKg, 2, true, false) .. "/kg", numericValue = pricePerKg }
     end
 
-    return rows
+    return rows, calvingEstimated == true
 end
 
 local marketComparisonMetrics = {

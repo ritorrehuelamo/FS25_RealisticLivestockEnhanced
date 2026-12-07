@@ -556,10 +556,12 @@ function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
     local hasTransport = self:getTrailerDealerContext() == nil
     local function getRows(animal)
         local fee = hasTransport and (animal:getTranportationFee(1) or 0) or 0
-        return RLAnimalInfoService.getMarketDecisionRows(animal, RLAnimalBuyService.computeBuyPrice(animal), fee)
+        return RLAnimalInfoService.getMarketDecisionRows(animal, RLAnimalBuyService.computeBuyPrice(animal),
+            fee, g_currentMission.environment)
     end
-    local leftRows = getRows(leftAnimal)
-    local rightRows = pair and getRows(pair[2]) or {}
+    local leftRows, leftEstimate = getRows(leftAnimal)
+    local rightRows, rightEstimate = {}, false
+    if pair ~= nil then rightRows, rightEstimate = getRows(pair[2]) end
     local rows = RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows, self:getMarketObjective())
 
     self.marketTitle:setText(g_i18n:getText(pair and "rl_market_compare_title" or "rl_decision_buy_header"))
@@ -576,6 +578,9 @@ function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
 
     local contextRow = pair and self.marketNames or self.marketHint
     local height = self.marketTitle.size[2] + contextRow.size[2]
+    local showEstimate = leftEstimate or rightEstimate
+    self.marketCalvingHint:setVisible(showEstimate)
+    if showEstimate then height = height + self.marketCalvingHint.size[2] end
     for index, row in ipairs(self.marketRow) do
         local data = rows[index]
         row:setVisible(data ~= nil)

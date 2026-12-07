@@ -238,6 +238,8 @@
                             <Text profile="rlMenu_marketValue" id="marketRightName" position="365px 0px" textBold="true"/>
                             <Text profile="rlMenu_marketDifference" text="$l10n_rl_market_difference"/>
                         </GuiElement>
+                        <Text profile="rlMenu_marketHint" id="marketCalvingHint" visible="false"
+                              text="$l10n_rl_market_calving_hint"/>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[1]" visible="false">
                             <Text profile="rlMenu_marketLabel" id="marketLabel[1]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[1]"/>
@@ -339,6 +341,12 @@
                             <Text profile="rlMenu_marketValue" id="marketLeft[17]"/>
                             <Text profile="rlMenu_marketValue" id="marketRight[17]" position="365px 0px"/>
                             <Text profile="rlMenu_marketDifference" id="marketDifference[17]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="marketRow[18]" visible="false">
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[18]"/>
+                            <Text profile="rlMenu_marketValue" id="marketLeft[18]"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[18]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[18]"/>
                         </GuiElement>
                     </BoxLayout>
 
