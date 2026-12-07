@@ -974,7 +974,7 @@
         <text name="rl_decision_observed" text="observed"/>
         <text name="rl_decision_never" text="Never"/>
         <text name="rl_decision_none" text="None"/>
-        <text name="rl_decision_traceability" text="Traceable ancestry"/>
+        <text name="rl_decision_traceability" text="With both parents (farm)"/>
         <text name="rl_decision_reproduction" text="Reproduction"/>
         <text name="rl_decision_reproduction_disabled" text="Steer — reproduction disabled"/>
         <text name="rl_decision_latest_health" text="Latest health event"/>

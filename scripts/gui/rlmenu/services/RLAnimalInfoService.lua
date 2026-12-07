@@ -28,25 +28,18 @@ local function getAnimalSystem()
     return g_currentMission.animalSystem
 end
 
---- Build one pedigree row. Missing parents render as a localization key
---- the frame resolves to "unknown".
----
---- Treats both string `"-1"` / `""` and numeric `0` / `-1` as unknown so
---- migration anomalies that store the sentinel as a number don't render
---- a literal "(0)" or "(-1)".
+--- Legacy saves can store missing parent IDs as strings or numbers.
+local function hasKnownParentId(id)
+    return id ~= nil and id ~= "" and id ~= "-1" and id ~= "0" and id ~= -1 and id ~= 0
+end
+
+--- Build one pedigree row. Missing parents render as a localization key.
 --- @param labelKey string
 --- @param id string|number|nil
 --- @return table row
 local function buildParentRow(labelKey, id)
-    local hasId = id ~= nil
-        and id ~= "-1" and id ~= ""
-        and id ~= 0 and id ~= -1
-    -- Explicit if/else: a `hasId and nil or "rl_ui_unknown"` ternary would
-    -- always pick the right side because `(true and nil) or "..."` evaluates
-    -- to the right side. Lua's `and/or` is not a ternary when the truthy
-    -- branch is nil.
     local row = { labelKey = labelKey }
-    if hasId then
+    if hasKnownParentId(id) then
         row.idText = tostring(id)
     else
         row.unknownKey = "rl_ui_unknown"
@@ -144,7 +137,9 @@ local function buildDecisionRows(animal)
             for _, candidate in pairs(pen:getClusters() or {}) do
                 if candidate.farmId == animal.farmId then
                     total = total + 1
-                    if candidate.motherId ~= nil and candidate.fatherId ~= nil then traceable = traceable + 1 end
+                    if hasKnownParentId(candidate.motherId) and hasKnownParentId(candidate.fatherId) then
+                        traceable = traceable + 1
+                    end
                 end
             end
         end
@@ -157,8 +152,8 @@ local function buildDecisionRows(animal)
         { labelKey = "rl_decision_offspring", valueText = tostring(history and history.offspring or 0) },
         { labelKey = "rl_decision_last_birth", valueText = lastBirth },
         { labelKey = "rl_decision_health_history", valueText = diseaseText },
-        { labelKey = "rl_decision_traceability", valueText = string.format("%d/%d", traceable, total) },
         { labelKey = "rl_decision_latest_health", valueText = latestHealth },
+        { labelKey = "rl_decision_traceability", valueText = string.format("%d/%d", traceable, total) },
     }
 end
 

@@ -390,6 +390,29 @@
         <height value="28px"/>
     </Profile>
 
+    <Profile name="rlMenu_decisionLabel" extends="rlMenu_animalStatLabel">
+        <width value="245px"/>
+        <textMaxWidth value="245px"/>
+        <textUpperCase value="false"/>
+    </Profile>
+
+    <Profile name="rlMenu_decisionValue" extends="rlMenu_animalStatValue">
+        <position value="255px 0px"/>
+        <width value="385px"/>
+        <textMaxWidth value="385px"/>
+        <textUpperCase value="false"/>
+    </Profile>
+
+    <Profile name="rlMenu_decisionMultilineRow" extends="rlMenu_infoRow">
+        <height value="48px"/>
+    </Profile>
+
+    <Profile name="rlMenu_decisionMultilineValue" extends="rlMenu_decisionValue">
+        <height value="48px"/>
+        <textMaxNumLines value="2"/>
+        <textVerticalAlignment value="top"/>
+    </Profile>
+
     <!--
         Pedigree text line (flow child in column BoxLayout).
         Single-line, 14px, stretches to column width.
@@ -410,6 +433,10 @@
         <height value="120px"/>
         <flowDirection value="vertical"/>
         <autoValidateLayout value="true"/>
+    </Profile>
+
+    <Profile name="rlMenu_decisionSection" extends="rlMenu_fullWidthSection">
+        <height value="310px"/>
     </Profile>
 
     <!--
