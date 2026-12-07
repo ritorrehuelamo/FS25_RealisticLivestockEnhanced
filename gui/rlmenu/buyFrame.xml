@@ -131,6 +131,12 @@
             <Text profile="rlMenu_penNameText" id="penNameText" position="0px -45px"/>
             <Text profile="rlMenu_penCountText" id="penCountText" position="0px -80px"/>
             <Bitmap profile="rlMenu_penIcon" id="penIcon"/>
+            <BoxLayout profile="fs25_animalRequirementsLayout" position="0px -235px"
+                       id="marketObjectiveLayout" visible="false">
+                <Text profile="fs25_animalRequirementsHeaderLong" text="$l10n_rl_market_objective_label"/>
+                <MultiTextOption profile="rlMenu_aiQuantitySelector" id="marketObjectiveSelector"
+                                 onClick="onMarketObjectiveChanged" margin="20px 0px 0px 0px"/>
+            </BoxLayout>
             <!--
                 Cart section replaces conditions/food for the sell tab.
                 Reuses existing pen column profiles for consistent sizing.
@@ -194,6 +200,14 @@
                         <Bitmap profile="rlMenu_animalImage" id="animalDetailTypeImage"/>
                         <Text profile="rlMenu_animalTypeName" id="animalDetailTypeNameText"/>
                     </GuiElement>
+
+                    <BoxLayout profile="rlMenu_fullWidthSection" id="marketKinship" visible="false">
+                        <Text profile="rlMenu_marketTitle" id="marketKinshipTitle"/>
+                        <Text profile="rlMenu_marketHint" id="marketKinshipSummary"/>
+                        <MultiTextOption profile="rlMenu_aiQuantitySelector" id="marketKinshipSelector"
+                                         onClick="onMarketCowChanged" margin="20px 0px 0px 0px"/>
+                        <Text profile="rlMenu_marketHint" id="marketKinshipStatus"/>
+                    </BoxLayout>
 
                     <BoxLayout profile="rlMenu_fullWidthSection" id="marketColumn">
                         <Text profile="rlMenu_marketTitle" id="marketTitle"/>

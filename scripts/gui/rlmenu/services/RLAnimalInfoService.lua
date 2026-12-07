@@ -186,10 +186,10 @@ function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFe
         if type(targetWeight) == "number" and targetWeight > 0 then
             rows[#rows + 1] = { labelKey = "rl_market_target_weight", valueText = formatWeight(targetWeight) }
             rows[#rows + 1] = { labelKey = "rl_market_remaining_weight",
-                valueText = formatWeight(math.max(0, targetWeight - weight)) }
+                valueText = formatWeight(RLAnimalBuyService.getWeightRemaining(animal)) }
         end
         rows[#rows + 1] = { labelKey = "rl_market_price_per_kg",
-            valueText = g_i18n:formatMoney(buyPrice / weight, 2, true, false) .. "/kg" }
+            valueText = g_i18n:formatMoney(RLAnimalBuyService.getPricePerKg(animal, buyPrice), 2, true, false) .. "/kg" }
     end
 
     return rows

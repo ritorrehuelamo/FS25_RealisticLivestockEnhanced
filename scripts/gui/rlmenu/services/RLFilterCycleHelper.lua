@@ -89,8 +89,9 @@ end
 ---
 ---@param items table array of AnimalItemStock wrappers
 ---@param filter table|nil filter record (with .expression) or nil to short-circuit
+---@param isDealer boolean|nil Expose unmonitored dealer health and weight.
 ---@return table filtered items (new array)
-function RLFilterCycleHelper.applyFilter(items, filter)
+function RLFilterCycleHelper.applyFilter(items, filter, isDealer)
     if filter == nil or items == nil or #items == 0 then
         return items
     end
@@ -99,7 +100,7 @@ function RLFilterCycleHelper.applyFilter(items, filter)
         return items
     end
 
-    local ctx = { warnedFields = {}, typeMismatchFields = {} }
+    local ctx = { warnedFields = {}, typeMismatchFields = {}, isDealer = isDealer }
     local kept = {}
     local dropped = 0
     local unwrapMissLogged = false

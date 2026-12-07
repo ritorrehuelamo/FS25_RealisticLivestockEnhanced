@@ -48,6 +48,7 @@ function RLMenuBuyFrame.new()
     self.buyPending = false
 
     self.activeAnimalTypeIndex = nil
+    self.marketObjective = 1
 
     -- Saved-filter session state.
     self.activeFilterId = nil
@@ -137,6 +138,14 @@ function RLMenuBuyFrame:initialize()
     if self.penNameText         ~= nil then self.penNameText:setVisible(false) end
     if self.penCountText        ~= nil then self.penCountText:setVisible(false) end
     if self.penIcon             ~= nil then self.penIcon:setVisible(false) end
+    if self.marketObjectiveSelector ~= nil then
+        local labels = {}
+        for index, objective in ipairs(RLDealerQuery.OBJECTIVES) do
+            labels[index] = g_i18n:getText("rl_market_objective_" .. objective)
+        end
+        self.marketObjectiveSelector:setTexts(labels)
+        self.marketObjectiveSelector:setState(self.marketObjective)
+    end
     Log:debug("RLMenuBuyFrame:initialize: pen-info row hidden (Buy has no pen concept)")
 end
 
@@ -360,12 +369,76 @@ end
 
 function RLMenuBuyFrame:updateAnimalDisplay(animal)
     RLDetailPaneHelper.updateAnimalDisplay(self, animal, nil)
+    self:updateBullKinship(animal)
     self:updateMarketDisplay(animal)
 end
 
 local function marketAnimalName(animal)
     local name = animal:getName()
     return name ~= "" and name or animal:getIdentifiers()
+end
+
+function RLMenuBuyFrame:updateBullKinship(animal)
+    if self.marketKinship == nil then return end
+    local show = animal.animalTypeIndex == AnimalType.COW and animal.gender == "male"
+        and not animal.isCastrated and self.farmId ~= nil and self.farmId ~= 0
+    self.marketKinship:setVisible(show)
+    if not show then
+        self.marketKinshipBullId, self.marketKinshipRows = nil, nil
+        return
+    end
+
+    local bullId = animal:getIdentifiers()
+    local previousCow = self.marketKinshipBullId == bullId
+        and self.marketKinshipRows and self.marketKinshipRows[self.marketKinshipSelector:getState()]
+    local rows, counts = RLDealerQuery.listBullKinship(animal, self.farmId)
+    self.marketKinshipBullId, self.marketKinshipRows = bullId, rows
+    self.marketKinshipTitle:setText(string.format(g_i18n:getText("rl_market_kinship_title"), marketAnimalName(animal)))
+    local hasCows = #rows > 0
+    self.marketKinshipSelector:setVisible(hasCows)
+    self.marketKinshipStatus:setVisible(hasCows)
+    self.marketKinshipSummary:setText(hasCows and string.format(g_i18n:getText("rl_market_kinship_summary"),
+        counts.related, counts.unrelated, counts.unknown) or g_i18n:getText("rl_market_kinship_no_cows"))
+    if hasCows then
+        local labels, state = {}, 1
+        for index, row in ipairs(rows) do
+            labels[index] = row.name ~= "" and string.format("%s (%s)", row.name, row.id) or row.id
+            if previousCow and row.id == previousCow.id then state = index end
+        end
+        self.marketKinshipSelector:setTexts(labels)
+        self.marketKinshipSelector:setState(state)
+        self:onMarketCowChanged(state)
+    end
+    local height = self.marketKinshipTitle.size[2] + self.marketKinshipSummary.size[2]
+    if hasCows then
+        height = height + self.marketKinshipSelector.size[2] + self.marketKinshipStatus.size[2]
+    end
+    self.marketKinship:setSize(nil, height)
+    self.marketKinship:invalidateLayout()
+end
+
+function RLMenuBuyFrame:onMarketCowChanged(state)
+    local row = self.marketKinshipRows and self.marketKinshipRows[state]
+    if row == nil then return end
+    local decision = row.decision
+    local text = g_i18n:getText("rl_market_kinship_" .. decision.relationship)
+    if not decision.allowed then
+        text = string.format(g_i18n:getText("rl_market_kinship_blocked"), text)
+    end
+    self.marketKinshipStatus:setText(text)
+end
+
+function RLMenuBuyFrame:getMarketObjective()
+    if self.activeAnimalTypeIndex ~= AnimalType.COW then return "all" end
+    return RLDealerQuery.OBJECTIVES[self.marketObjective]
+end
+
+function RLMenuBuyFrame:onMarketObjectiveChanged(state)
+    if RLDealerQuery.OBJECTIVES[state] == nil or state == self.marketObjective then return end
+    self.marketObjective = state
+    self.selectedAnimals = {}
+    self.marketComparison = nil
+    self:reloadAnimalList()
 end
 
 function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
@@ -424,7 +497,8 @@ end
 function RLMenuBuyFrame:buildDialogSourceList()
     if self.activeAnimalTypeIndex == nil then return {}, {} end
     local base = RLDealerQuery.listDealerAnimalsForType(self.activeAnimalTypeIndex)
-    local narrowed = RLFilterCycleHelper.applyFilter(base, self.activeFilter)
+    local narrowed = RLFilterCycleHelper.applyFilter(base, self.activeFilter, true)
+    narrowed = RLDealerQuery.rankCattle(narrowed, self:getMarketObjective())
     return base, narrowed
 end
 
@@ -461,15 +535,25 @@ function RLMenuBuyFrame:reloadAnimalList()
             self.items = AnimalFilterDialog.applyFilters(self.items, self.filters, true)
         end
 
-        -- Saved-filter narrowing (AND with ad-hoc). Dealer animals may fail
-        -- monitor-gated catalog fields (expected fail-closed).
+        -- Saved-filter narrowing (AND with the quick filters).
         if self.activeFilter ~= nil then
-            self.items = RLFilterCycleHelper.applyFilter(self.items, self.activeFilter)
+            self.items = RLFilterCycleHelper.applyFilter(self.items, self.activeFilter, true)
         end
     end
 
-    self.sectionOrder, self.itemsBySection, self.titlesBySection =
-        RLDealerQuery.buildDealerSections(self.items)
+    local objective = self:getMarketObjective()
+    if self.marketObjectiveLayout ~= nil then
+        self.marketObjectiveLayout:setVisible(self.activeAnimalTypeIndex == AnimalType.COW)
+    end
+    self.items = RLDealerQuery.rankCattle(self.items, objective)
+    if objective ~= "all" and #self.items > 0 then
+        self.sectionOrder = { objective }
+        self.itemsBySection = { [objective] = self.items }
+        self.titlesBySection = { [objective] = g_i18n:getText("rl_market_objective_" .. objective) }
+    else
+        self.sectionOrder, self.itemsBySection, self.titlesBySection =
+            RLDealerQuery.buildDealerSections(self.items)
+    end
 
     if self.animalList ~= nil then
         self.animalList:reloadData()
@@ -1350,7 +1434,11 @@ function RLMenuBuyFrame:populateCellForItemInSection(list, section, index, cell)
     local idNoNameCell = cell:getAttribute("idNoName")
     local idCell       = cell:getAttribute("id")
     local nameCell     = cell:getAttribute("name")
-    local hasBaseName  = row.baseName ~= ""
+    local displayName = row.displayName
+    if self:getMarketObjective() ~= "all" and item.title ~= nil and item.title ~= "" then
+        displayName = row.baseName ~= "" and (displayName .. " · " .. item.title) or item.title
+    end
+    local hasBaseName = displayName ~= ""
     if idNoNameCell ~= nil then
         idNoNameCell:setText(row.displayIdentifier)
         idNoNameCell:setVisible(not hasBaseName)
@@ -1360,7 +1448,7 @@ function RLMenuBuyFrame:populateCellForItemInSection(list, section, index, cell)
         idCell:setVisible(hasBaseName)
     end
     if nameCell ~= nil then
-        nameCell:setText(row.displayName)
+        nameCell:setText(displayName)
         nameCell:setVisible(hasBaseName)
     end
 

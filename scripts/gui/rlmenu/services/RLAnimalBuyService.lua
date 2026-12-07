@@ -35,6 +35,17 @@ function RLAnimalBuyService.computeBuyPrice(animal)
     return (animal:getSellPrice() or 0) * RLDealerQualityResolver.getMarkup()
 end
 
+function RLAnimalBuyService.getPricePerKg(animal, buyPrice)
+    if type(animal.weight) ~= "number" or animal.weight <= 0 then return nil end
+    return (buyPrice or RLAnimalBuyService.computeBuyPrice(animal)) / animal.weight
+end
+
+function RLAnimalBuyService.getWeightRemaining(animal)
+    if type(animal.weight) ~= "number" or animal.weight <= 0
+        or type(animal.targetWeight) ~= "number" or animal.targetWeight <= 0 then return nil end
+    return math.max(0, animal.targetWeight - animal.weight)
+end
+
 
 --- Compute aggregate buy totals for an array of animals.
 --- Buy adds fee to price (player pays both), opposite of Sell which

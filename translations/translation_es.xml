@@ -778,7 +778,7 @@
         <!-- Filters tab list -->
         <text name="rl_menu_filters_quick_filter_title" text="Filtro rápido"/>
         <text name="rl_ui_qf_saveFilter" text="Guardar filtro"/>
-        <text name="rl_ui_qf_saveDropsValue" text="Los filtros guardados no admiten Valor; esta condición no se conservará."/>
+        <text name="rl_ui_qf_saveDropsValue" text="Los rangos de precio, precio por kilo y peso por ganar solo están disponibles en el filtro rápido."/>
         <text name="rl_menu_filters_empty" text="Aún no hay filtros guardados"/>
         <text name="rl_menu_filters_empty_no_farm" text="Necesitas una granja para guardar filtros"/>
         <text name="rl_menu_filters_new_button" text="Nuevo filtro"/>
@@ -974,6 +974,19 @@
         <text name="rl_market_target_weight" text="Peso objetivo"/>
         <text name="rl_market_remaining_weight" text="Peso hasta el objetivo"/>
         <text name="rl_market_price_per_kg" text="Precio por kilo vivo"/>
+        <text name="rl_market_objective_label" text="Objetivo de compra"/>
+        <text name="rl_market_objective_all" text="Todo el ganado"/>
+        <text name="rl_market_objective_replacement" text="Reposición lechera"/>
+        <text name="rl_market_objective_fattening" text="Engorde"/>
+        <text name="rl_market_kinship_title" text="Parentesco de %s con tu granja" tag="format"/>
+        <text name="rl_market_kinship_summary" text="Con parentesco: %d · Sin indicios: %d · Datos insuficientes: %d" tag="format"/>
+        <text name="rl_market_kinship_no_cows" text="Tu granja no tiene hembras bovinas para comparar."/>
+        <text name="rl_market_kinship_direct" text="Parentesco directo o entre hermanos"/>
+        <text name="rl_market_kinship_close" text="Parentesco cercano"/>
+        <text name="rl_market_kinship_extended" text="Parentesco lejano"/>
+        <text name="rl_market_kinship_unrelated" text="Sin parentesco detectado en tres generaciones"/>
+        <text name="rl_market_kinship_unknown" text="Pedigrí insuficiente para verificar el parentesco"/>
+        <text name="rl_market_kinship_blocked" text="%s · Cruce bloqueado por la política de cría" tag="format"/>
         <text name="rl_decision_origin" text="Origen"/>
         <text name="rl_decision_sale_value" text="Valor de venta actual"/>
         <text name="rl_decision_birth_genetics" text="Genética al nacer"/>

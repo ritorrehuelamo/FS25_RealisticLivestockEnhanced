@@ -820,7 +820,7 @@
         <!-- Filters tab list -->
         <text name="rl_menu_filters_quick_filter_title" text="Quick filter"/>
         <text name="rl_ui_qf_saveFilter" text="Save filter"/>
-        <text name="rl_ui_qf_saveDropsValue" text="Saved filters don't support Value; this condition will not be carried over."/>
+        <text name="rl_ui_qf_saveDropsValue" text="Price, price per kg and weight left to gain ranges are available only in the quick filter."/>
         <text name="rl_menu_filters_empty" text="No saved filters yet"/>
         <text name="rl_menu_filters_empty_no_farm" text="You need a farm to save filters"/>
         <text name="rl_menu_filters_new_button" text="New filter"/>
@@ -974,6 +974,19 @@
         <text name="rl_market_target_weight" text="Target weight"/>
         <text name="rl_market_remaining_weight" text="Weight left to gain"/>
         <text name="rl_market_price_per_kg" text="Price per kg live weight"/>
+        <text name="rl_market_objective_label" text="Purchase goal"/>
+        <text name="rl_market_objective_all" text="All cattle"/>
+        <text name="rl_market_objective_replacement" text="Dairy replacements"/>
+        <text name="rl_market_objective_fattening" text="Fattening"/>
+        <text name="rl_market_kinship_title" text="%s's relationships on your farm" tag="format"/>
+        <text name="rl_market_kinship_summary" text="Related: %d · None detected: %d · Insufficient data: %d" tag="format"/>
+        <text name="rl_market_kinship_no_cows" text="Your farm has no female cattle to compare."/>
+        <text name="rl_market_kinship_direct" text="Direct relation or siblings"/>
+        <text name="rl_market_kinship_close" text="Close relation"/>
+        <text name="rl_market_kinship_extended" text="Distant relation"/>
+        <text name="rl_market_kinship_unrelated" text="No relation detected within three generations"/>
+        <text name="rl_market_kinship_unknown" text="Insufficient pedigree to verify the relationship"/>
+        <text name="rl_market_kinship_blocked" text="%s · Pairing blocked by breeding policy" tag="format"/>
         <text name="rl_decision_origin" text="Origin"/>
         <text name="rl_decision_sale_value" text="Current sale value"/>
         <text name="rl_decision_birth_genetics" text="Genetics at birth"/>

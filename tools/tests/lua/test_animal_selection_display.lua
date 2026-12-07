@@ -2,6 +2,7 @@ local previousMission = g_currentMission
 local previousI18n = g_i18n
 local previousLogging = RmLogging
 local previousInfoService = RLAnimalInfoService
+local previousBuyService = RLAnimalBuyService
 local previousAnimalType = AnimalType
 local previousHistory = g_rlAnimalHistoryRegistry
 local previousGeneticsFormatter = RLGeneticsFormatter
@@ -23,6 +24,7 @@ g_i18n = {
 }
 
 dofile("scripts/gui/rlmenu/services/RLAnimalInfoService.lua")
+dofile("scripts/gui/rlmenu/services/RLAnimalBuyService.lua")
 
 local selected = { farmId = 1, motherId = "-1", fatherId = "-1" }
 local clusters = {
@@ -78,6 +80,7 @@ g_currentMission = previousMission
 g_i18n = previousI18n
 RmLogging = previousLogging
 RLAnimalInfoService = previousInfoService
+RLAnimalBuyService = previousBuyService
 AnimalType = previousAnimalType
 g_rlAnimalHistoryRegistry = previousHistory
 RLGeneticsFormatter = previousGeneticsFormatter

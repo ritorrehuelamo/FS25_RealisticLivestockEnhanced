@@ -84,6 +84,32 @@ local function hasCreatePermission()
 end
 
 
+local function getSliderValue(animal, filter, isBuyMode)
+    if filter.marketMetric then
+        return RLAnimalBuyService[filter.target](animal)
+    end
+    if filter.isLayered then
+        local value = animal
+        for _, target in ipairs(filter.target) do
+            if type(value) ~= "table" then return nil end
+            value = value[target]
+        end
+        return value
+    end
+    if filter.isFunction then
+        if filter.target == "getSellPrice" and isBuyMode then
+            return RLAnimalBuyService.computeBuyPrice(animal)
+        end
+        return animal[filter.target](animal)
+    end
+    return animal[filter.target]
+end
+
+local function skipsMonitoredFilter(animal, filter)
+    local monitor = animal.monitor
+    return filter.requiresMonitor and (monitor == nil or not (monitor.active or monitor.removed))
+end
+
 function AnimalFilterDialog:onOpen()
 
     AnimalFilterDialog:superClass().onOpen(self)
@@ -134,7 +160,7 @@ function AnimalFilterDialog:onOpen()
         {
             ["target"] = "health",
             ["name"] = g_i18n:getText("infohud_health"),
-            ["requiresMonitor"] = true,
+            ["requiresMonitor"] = not self.isBuyMode,
             ["template"] = "sliderTemplate",
             ["text"] = {
                 ["single"] = "%s%%",
@@ -147,7 +173,7 @@ function AnimalFilterDialog:onOpen()
         {
             ["target"] = "weight",
             ["name"] = g_i18n:getText("rl_ui_weight"),
-            ["requiresMonitor"] = true,
+            ["requiresMonitor"] = not self.isBuyMode,
             ["template"] = "sliderTemplate",
             ["text"] = {
                 ["single"] = "%skg",
@@ -246,7 +272,7 @@ function AnimalFilterDialog:onOpen()
         {
             ["isFunction"] = true,
             ["target"] = "getSellPrice",
-            ["name"] = g_i18n:getText("rl_ui_value"),
+            ["name"] = g_i18n:getText(self.isBuyMode and "rl_decision_buy_price" or "rl_ui_value"),
             ["template"] = "sliderTemplate",
             ["text"] = {
                 ["formatFunction"] = I18N.formatMoney,
@@ -356,7 +382,8 @@ function AnimalFilterDialog:onOpen()
                 "genetics",
                 "productivity"
             },
-            ["name"] = geneticsText .. g_i18n:getText("statistic_productivity"),
+            ["name"] = self.isBuyMode and self.animalTypeIndex == AnimalType.COW
+                and g_i18n:getText("rl_market_milk_genetics") or (geneticsText .. g_i18n:getText("statistic_productivity")),
             ["template"] = "sliderTemplate",
             ["text"] = {
                 ["formatFunction"] = AnimalFilterDialog.formatGenetics,
@@ -398,6 +425,18 @@ function AnimalFilterDialog:onOpen()
 
     end
 
+    if self.isBuyMode and self.animalTypeIndex == AnimalType.COW then
+        table.insert(filters, {
+            target = "getPricePerKg", marketMetric = true,
+            name = g_i18n:getText("rl_market_price_per_kg"), template = "sliderTemplate",
+            text = { single = "%.1f/kg", multiple = "%.1f/kg" }, min = 0, max = 1, multiplier = 10,
+        })
+        table.insert(filters, {
+            target = "getWeightRemaining", marketMetric = true,
+            name = g_i18n:getText("rl_market_remaining_weight"), template = "sliderTemplate",
+            text = { single = "%s kg", multiple = "%s kg" }, min = 0, max = 1,
+        })
+    end
 
     for _, item in pairs(items) do
 
@@ -405,42 +444,9 @@ function AnimalFilterDialog:onOpen()
 
         for _, filter in pairs(filters) do
 
-            if (filter.requiresMonitor and not animal.monitor.active and not animal.monitor.removed) or filter.template ~= "sliderTemplate" then continue end
-
-            local value
-
-            if filter.isLayered then
-
-                value = animal
-
-                for _, target in pairs(filter.target) do
-
-                    value = value[target]
-
-                end
-
-            elseif filter.isFunction then
-
-                value = animal[filter.target](animal)
-
-                -- Mirror the buy-mode markup applied in applyFilters (the
-                -- matching site is in applyFilters, keyed off the same
-                -- filter.target == "getSellPrice" test) so filter.min /
-                -- filter.max are derived in the SAME space the predicate later
-                -- compares against. Without this, top-of-range items would
-                -- compare marked-up value > raw_max and silently drop after
-                -- dialog OK. Both sites resolve the markup through the same
-                -- accessor, so they cannot drift apart when the preset changes.
-                if filter.target == "getSellPrice" and self.isBuyMode then
-                    value = value * RLDealerQualityResolver.getMarkup()
-                end
-
-            else
-
-                value = animal[filter.target]
-
-            end
-
+            if skipsMonitoredFilter(animal, filter) or filter.template ~= "sliderTemplate" then continue end
+            local value = getSliderValue(animal, filter, self.isBuyMode)
+            if type(value) ~= "number" then continue end
             if value < filter.min then filter.min = math.floor(value) end
             if value > filter.max then filter.max = math.ceil(value) end
 
@@ -470,7 +476,8 @@ function AnimalFilterDialog:onOpen()
                 for argIndex, arg in pairs(args) do if arg == "value" then args[argIndex] = i end end
                 table.insert(texts, filter.text.formatFunction(filter.text.target, args[1], args[2], args[3], args[4]))
             else
-                table.insert(texts, string.format(filter.text[i == 1 and "single" or "multiple"], i))
+                local value = filter.marketMetric and i / multiplier or i
+                table.insert(texts, string.format(filter.text[value == 1 and "single" or "multiple"], value))
             end
         end
         return texts
@@ -910,38 +917,12 @@ function AnimalFilterDialog.applyFilters(items, filters, isBuyMode)
 
         for _, filter in pairs(filters) do
 
-            if filter.requiresMonitor and not animal.monitor.active and not animal.monitor.removed then continue end
+            if skipsMonitoredFilter(animal, filter) then continue end
 
             if filter.template == "sliderTemplate" then
 
-                local value
-
-                if filter.isLayered then
-
-                    value = animal
-
-                    for _, target in pairs(filter.target) do value = value[target] end
-
-                elseif filter.isFunction then
-
-                    value = animal[filter.target](animal)
-
-                    -- Key off the stable function-name target, NOT the
-                    -- localized filter.name (e.g. "Wert", "Valor"). The markup
-                    -- resolves through the same accessor the range derivation
-                    -- uses, keeping the filter space and the displayed price
-                    -- one space under every dealer-quality preset.
-                    if filter.target == "getSellPrice" and isBuyMode then
-                        value = value * RLDealerQualityResolver.getMarkup()
-                    end
-
-                else
-
-                    value = animal[filter.target]
-
-                end
-
-                if value < filter.min or value > filter.max then
+                local value = getSliderValue(animal, filter, isBuyMode)
+                if type(value) ~= "number" or value < filter.min or value > filter.max then
                     meetsFilters = false
                     break
                 end
