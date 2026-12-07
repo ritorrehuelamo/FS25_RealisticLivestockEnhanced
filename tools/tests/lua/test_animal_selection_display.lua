@@ -20,7 +20,7 @@ g_i18n = {
     end,
     formatNumMonth = function(_, age) return tostring(age) end,
     formatNumber = function(_, value) return tostring(math.floor(value)) end,
-    formatMoney = function(_, amount) return tostring(amount) end,
+    formatMoney = function(_, amount, precision) return string.format("%." .. precision .. "f", amount) end,
 }
 
 dofile("scripts/gui/rlmenu/services/RLAnimalInfoService.lua")
@@ -57,7 +57,7 @@ local dealerCow = {
     age = 20,
     weight = 500,
     targetWeight = 650,
-    genetics = { fertility = 1.4, productivity = 1.6, quality = 1.0 },
+    genetics = { fertility = 1.4, productivity = 1.56, quality = 1.0 },
     isLactating = true,
     isParent = true,
     isPregnant = true,
@@ -75,6 +75,19 @@ local bullData = RLAnimalInfoService.getMarketDecisionRows(dealerBull, 75, 0)
 local bullRows = byLabel(bullData)
 local comparison = RLAnimalInfoService.alignMarketDecisionRows(bullData, cowRows)
 local compared = byLabel(comparison)
+
+local secondCow = {
+    animalTypeIndex = AnimalType.COW,
+    gender = "female",
+    weight = 600,
+    targetWeight = 780,
+    genetics = { fertility = 1.34, productivity = 1.72, quality = 1.0 },
+    getHealthFactor = function() return 0.72 end,
+}
+local secondCowRows = RLAnimalInfoService.getMarketDecisionRows(secondCow, 480, 20)
+local replacement = byLabel(RLAnimalInfoService.alignMarketDecisionRows(cowRows, secondCowRows, "replacement"))
+local fattening = byLabel(RLAnimalInfoService.alignMarketDecisionRows(secondCowRows, cowRows, "fattening"))
+local singleAnimal = byLabel(RLAnimalInfoService.alignMarketDecisionRows(cowRows, {}))
 
 g_currentMission = previousMission
 g_i18n = previousI18n
@@ -107,6 +120,20 @@ assert(bullRows.rl_decision_last_birth == nil)
 assert(bullRows.rl_market_price_per_kg == nil)
 assert(compared.rl_market_genetic_fertility.left == "rl_ui_castrated")
 assert(compared.rl_market_genetic_fertility.right == "70")
+assert(compared.rl_market_genetic_fertility.difference == nil)
+assert(compared.rl_ui_weight.difference == nil)
 assert(compared.rl_ui_pregnant.left == nil)
 assert(compared.rl_ui_pregnant.right == "rl_ui_yes (15/8/2002)")
 assert(#comparison == #cowRows)
+assert(replacement.rl_market_total_cost.difference == "+350")
+assert(replacement.rl_market_total_cost.differenceTone == "unfavorable")
+assert(replacement.rl_market_milk_genetics.difference == "+8 pts")
+assert(replacement.rl_market_milk_genetics.differenceTone == "favorable")
+assert(replacement.rl_market_genetic_fertility.difference == "−3 pts")
+assert(replacement.rl_market_current_health.difference == "−3 pp")
+assert(replacement.rl_market_price_per_kg.differenceTone == "neutral")
+assert(fattening.rl_market_price_per_kg.difference == "−0.55/kg")
+assert(fattening.rl_market_price_per_kg.differenceTone == "favorable")
+assert(fattening.rl_market_remaining_weight.differenceTone == "highlight")
+assert(fattening.rl_market_meat_genetics.difference == "0 pts")
+assert(singleAnimal.rl_market_total_cost.difference == nil)

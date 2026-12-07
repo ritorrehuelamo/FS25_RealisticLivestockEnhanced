@@ -964,6 +964,7 @@
         <text name="rl_decision_resale_value" text="Current resale value"/>
         <text name="rl_decision_months_ago" text="%s ago" tag="format"/>
         <text name="rl_market_compare_title" text="Compare animals"/>
+        <text name="rl_market_difference" text="Right − left"/>
         <text name="rl_market_compare_hint" text="Check two animals in the list to compare them."/>
         <text name="rl_market_total_cost" text="Total purchase cost"/>
         <text name="rl_market_current_health" text="Current health"/>

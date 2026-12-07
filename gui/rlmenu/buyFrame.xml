@@ -235,92 +235,110 @@
                         <Text profile="rlMenu_marketHint" id="marketHint" text="$l10n_rl_market_compare_hint"/>
                         <GuiElement profile="rlMenu_infoRow" id="marketNames" visible="false">
                             <Text profile="rlMenu_marketValue" id="marketLeftName" textBold="true"/>
-                            <Text profile="rlMenu_marketValue" id="marketRightName" position="445px 0px" textBold="true"/>
+                            <Text profile="rlMenu_marketValue" id="marketRightName" position="365px 0px" textBold="true"/>
+                            <Text profile="rlMenu_marketDifference" text="$l10n_rl_market_difference"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[1]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[1]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[1]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[1]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[1]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[1]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[1]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[2]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[2]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[2]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[2]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[2]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[2]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[2]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[3]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[3]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[3]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[3]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[3]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[3]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[3]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[4]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[4]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[4]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[4]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[4]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[4]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[4]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[5]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[5]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[5]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[5]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[5]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[5]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[5]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[6]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[6]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[6]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[6]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[6]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[6]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[6]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[7]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[7]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[7]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[7]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[7]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[7]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[7]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[8]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[8]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[8]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[8]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[8]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[8]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[8]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[9]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[9]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[9]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[9]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[9]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[9]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[9]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[10]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[10]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[10]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[10]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[10]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[10]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[10]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[11]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[11]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[11]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[11]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[11]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[11]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[11]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[12]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[12]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[12]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[12]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[12]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[12]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[12]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[13]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[13]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[13]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[13]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[13]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[13]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[13]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[14]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[14]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[14]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[14]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[14]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[14]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[14]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[15]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[15]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[15]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[15]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[15]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[15]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[15]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[16]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[16]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[16]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[16]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[16]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[16]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[16]"/>
                         </GuiElement>
                         <GuiElement profile="rlMenu_infoRow" id="marketRow[17]" visible="false">
-                            <Text profile="rlMenu_decisionLabel" id="marketLabel[17]"/>
+                            <Text profile="rlMenu_marketLabel" id="marketLabel[17]"/>
                             <Text profile="rlMenu_marketValue" id="marketLeft[17]"/>
-                            <Text profile="rlMenu_marketValue" id="marketRight[17]" position="445px 0px"/>
+                            <Text profile="rlMenu_marketValue" id="marketRight[17]" position="365px 0px"/>
+                            <Text profile="rlMenu_marketDifference" id="marketDifference[17]"/>
                         </GuiElement>
                     </BoxLayout>
 

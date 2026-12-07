@@ -110,10 +110,9 @@ local function formatSaleValue(animal)
     return g_i18n:getText("rl_decision_not_available")
 end
 
-local function formatMarketGenetics(value)
+local function getMarketGeneticsScore(value)
     if type(value) ~= "number" then return nil end
-    local score = RLGeneticsFormatter.toNumericValue(value)
-    return score ~= nil and tostring(score) or nil
+    return RLGeneticsFormatter.toNumericValue(value)
 end
 
 local function formatWeight(weight)
@@ -129,7 +128,8 @@ function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFe
     local rows = {
         { labelKey = "rl_decision_buy_price", valueText = g_i18n:formatMoney(buyPrice, 0, true, true) },
         { labelKey = "shop_transportationFee", valueText = g_i18n:formatMoney(transportFee, 0, true, true) },
-        { labelKey = "rl_market_total_cost", valueText = g_i18n:formatMoney(buyPrice + transportFee, 0, true, true) },
+        { labelKey = "rl_market_total_cost", valueText = g_i18n:formatMoney(buyPrice + transportFee, 0, true, true),
+            numericValue = buyPrice + transportFee },
         { labelKey = "rl_decision_resale_value", valueText = formatSaleValue(animal) },
     }
 
@@ -137,22 +137,23 @@ function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFe
         rows[#rows + 1] = { labelKey = "ui_age", valueText = g_i18n:formatNumMonth(age) }
     end
     if animal.getHealthFactor ~= nil then
+        local health = animal:getHealthFactor() * 100
         rows[#rows + 1] = { labelKey = "rl_market_current_health",
-            valueText = g_i18n:formatNumber(animal:getHealthFactor() * 100, 0) .. " %" }
+            valueText = g_i18n:formatNumber(health, 0) .. " %", numericValue = health }
     end
 
-    local fertility = animal.isCastrated and g_i18n:getText("rl_ui_castrated")
-        or formatMarketGenetics(genetics.fertility)
-    if fertility ~= nil then
-        rows[#rows + 1] = { labelKey = "rl_market_genetic_fertility", valueText = fertility }
+    local fertility = not animal.isCastrated and getMarketGeneticsScore(genetics.fertility) or nil
+    if fertility ~= nil or animal.isCastrated then
+        rows[#rows + 1] = { labelKey = "rl_market_genetic_fertility", numericValue = fertility,
+            valueText = animal.isCastrated and g_i18n:getText("rl_ui_castrated") or tostring(fertility) }
     end
-    local milk = isCattle and formatMarketGenetics(genetics.productivity)
-    if milk then
-        rows[#rows + 1] = { labelKey = "rl_market_milk_genetics", valueText = milk }
+    local milk = isCattle and getMarketGeneticsScore(genetics.productivity) or nil
+    if milk ~= nil then
+        rows[#rows + 1] = { labelKey = "rl_market_milk_genetics", valueText = tostring(milk), numericValue = milk }
     end
-    local meat = formatMarketGenetics(genetics.quality)
+    local meat = getMarketGeneticsScore(genetics.quality)
     if meat ~= nil then
-        rows[#rows + 1] = { labelKey = "rl_market_meat_genetics", valueText = meat }
+        rows[#rows + 1] = { labelKey = "rl_market_meat_genetics", valueText = tostring(meat), numericValue = meat }
     end
 
     if isCattle then
@@ -182,26 +183,64 @@ function RLAnimalInfoService.getMarketDecisionRows(animal, buyPrice, transportFe
 
     local weight, targetWeight = animal.weight, animal.targetWeight
     if type(weight) == "number" and weight > 0 then
-        rows[#rows + 1] = { labelKey = "rl_ui_weight", valueText = formatWeight(weight) }
+        rows[#rows + 1] = { labelKey = "rl_ui_weight", valueText = formatWeight(weight), numericValue = weight }
         if type(targetWeight) == "number" and targetWeight > 0 then
+            local remaining = RLAnimalBuyService.getWeightRemaining(animal)
             rows[#rows + 1] = { labelKey = "rl_market_target_weight", valueText = formatWeight(targetWeight) }
             rows[#rows + 1] = { labelKey = "rl_market_remaining_weight",
-                valueText = formatWeight(RLAnimalBuyService.getWeightRemaining(animal)) }
+                valueText = formatWeight(remaining), numericValue = remaining }
         end
+        local pricePerKg = RLAnimalBuyService.getPricePerKg(animal, buyPrice)
         rows[#rows + 1] = { labelKey = "rl_market_price_per_kg",
-            valueText = g_i18n:formatMoney(RLAnimalBuyService.getPricePerKg(animal, buyPrice), 2, true, false) .. "/kg" }
+            valueText = g_i18n:formatMoney(pricePerKg, 2, true, false) .. "/kg", numericValue = pricePerKg }
     end
 
     return rows
 end
 
+local marketComparisonMetrics = {
+    rl_market_total_cost = { money = true, direction = -1 },
+    rl_market_current_health = { unit = " pp", direction = 1 },
+    rl_market_genetic_fertility = { unit = " pts", objective = "replacement", direction = 1 },
+    rl_market_milk_genetics = { unit = " pts", objective = "replacement", direction = 1 },
+    rl_market_meat_genetics = { unit = " pts", objective = "fattening", direction = 1 },
+    rl_ui_weight = { unit = " kg" },
+    rl_market_remaining_weight = { unit = " kg", objective = "fattening" },
+    rl_market_price_per_kg = { money = true, precision = 2, unit = "/kg", objective = "fattening", direction = -1 },
+}
+
+local function getMarketDifference(metric, left, right, objective)
+    if metric == nil or left == nil or right == nil then return nil end
+    local precision = metric.precision or 0
+    local scale = 10 ^ precision
+    -- Subtract at display precision so the difference agrees with the visible values.
+    local difference = math.floor(right * scale + 0.5) - math.floor(left * scale + 0.5)
+    local magnitude = math.abs(difference) / scale
+    local sign = difference > 0 and "+" or (difference < 0 and "−" or "")
+    local formatted = metric.money and g_i18n:formatMoney(magnitude, precision, true, false)
+        or g_i18n:formatNumber(magnitude, precision)
+
+    local tone = "neutral"
+    local isPriority = metric.objective ~= nil and metric.objective == objective
+        or (metric.objective == nil and metric.direction ~= nil)
+    if difference ~= 0 and isPriority then
+        if metric.direction ~= nil then
+            tone = difference * metric.direction > 0 and "favorable" or "unfavorable"
+        else
+            tone = "highlight"
+        end
+    end
+    return sign .. formatted .. (metric.unit or ""), tone
+end
+
 --- Align optional rows by label so comparing different animals preserves the meaning of each value.
-function RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows)
-    local rows, byLabel = {}, {}
+function RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows, objective)
+    local rows, byLabel, numbers = {}, {}, {}
     for _, row in ipairs(leftRows) do
         local entry = { labelKey = row.labelKey, left = row.valueText }
         rows[#rows + 1] = entry
         byLabel[row.labelKey] = entry
+        numbers[row.labelKey] = row.numericValue
     end
     local previousIndex = 0
     for _, row in ipairs(rightRows) do
@@ -211,6 +250,8 @@ function RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows)
             table.insert(rows, previousIndex + 1, entry)
         end
         entry.right = row.valueText
+        entry.difference, entry.differenceTone = getMarketDifference(marketComparisonMetrics[row.labelKey],
+            numbers[row.labelKey], row.numericValue, objective)
         for index = previousIndex + 1, #rows do
             if rows[index] == entry then
                 previousIndex = index

@@ -546,6 +546,13 @@ function RLMenuBuyFrame:onMarketObjectiveChanged(state)
     self:reloadAnimalList()
 end
 
+local marketDifferenceColors = {
+    neutral = { 0.67, 0.70, 0.68, 1 },
+    highlight = { 1, 1, 1, 1 },
+    favorable = { 0.67, 0.92, 0.42, 1 },
+    unfavorable = { 1, 0.68, 0.40, 1 },
+}
+
 function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
     if self.marketColumn == nil or focusedAnimal == nil then return end
 
@@ -561,7 +568,7 @@ function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
     end
     local leftRows = getRows(leftAnimal)
     local rightRows = pair and getRows(pair[2]) or {}
-    local rows = RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows)
+    local rows = RLAnimalInfoService.alignMarketDecisionRows(leftRows, rightRows, self:getMarketObjective())
 
     self.marketTitle:setText(g_i18n:getText(pair and "rl_market_compare_title" or "rl_decision_buy_header"))
     self.marketHint:setVisible(pair == nil)
@@ -585,6 +592,12 @@ function RLMenuBuyFrame:updateMarketDisplay(focusedAnimal)
             self.marketLeft[index]:setText(data.left or "—")
             self.marketRight[index]:setVisible(pair ~= nil)
             self.marketRight[index]:setText(data.right or "—")
+            local difference = self.marketDifference[index]
+            difference:setVisible(data.difference ~= nil)
+            if data.difference ~= nil then
+                difference:setText(data.difference)
+                difference:setTextColor(unpack(marketDifferenceColors[data.differenceTone]))
+            end
             height = height + row.size[2]
         end
     end
