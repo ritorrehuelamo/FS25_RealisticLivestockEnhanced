@@ -89,6 +89,13 @@ local replacement = byLabel(RLAnimalInfoService.alignMarketDecisionRows(cowRows,
 local fattening = byLabel(RLAnimalInfoService.alignMarketDecisionRows(secondCowRows, cowRows, "fattening"))
 local singleAnimal = byLabel(RLAnimalInfoService.alignMarketDecisionRows(cowRows, {}))
 
+g_rlAnimalHistoryRegistry = {
+    get = function() return {
+        origin = "purchased", purchase = { priceCents = 48000, transportCents = 0, transportMode = "ownTrailer" },
+    } end,
+}
+local collectedRows = byLabel(RLAnimalInfoService.getAnimalDisplay(dealerCow).decisionRows)
+
 g_currentMission = previousMission
 g_i18n = previousI18n
 RmLogging = previousLogging
@@ -137,3 +144,6 @@ assert(fattening.rl_market_price_per_kg.differenceTone == "favorable")
 assert(fattening.rl_market_remaining_weight.differenceTone == "highlight")
 assert(fattening.rl_market_meat_genetics.difference == "0 pts")
 assert(singleAnimal.rl_market_total_cost.difference == nil)
+assert(collectedRows.rl_decision_paid_price.valueText == "480.00")
+assert(collectedRows.rl_decision_own_transport.valueText == "0.00")
+assert(collectedRows.rl_decision_acquisition_cost.valueText == "480.00")

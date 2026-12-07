@@ -365,7 +365,7 @@
 
                     <!-- ===== Selection record ===== -->
                     <BoxLayout profile="rlMenu_decisionSection" id="decisionColumn">
-                        <Text profile="rlMenu_animalSectionHeader" text="$l10n_rl_decision_header"/>
+                        <Text profile="rlMenu_marketTitle" id="decisionTitle" text="$l10n_rl_decision_header"/>
                         <GuiElement profile="rlMenu_infoRow" id="decisionRow[1]">
                             <Text profile="rlMenu_decisionLabel" id="decisionLabel[1]"/>
                             <Text profile="rlMenu_decisionValue" id="decisionValue[1]"/>
@@ -401,6 +401,18 @@
                         <GuiElement profile="rlMenu_infoRow" id="decisionRow[9]">
                             <Text profile="rlMenu_decisionLabel" id="decisionLabel[9]"/>
                             <Text profile="rlMenu_decisionValue" id="decisionValue[9]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[10]" visible="false">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[10]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[10]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[11]" visible="false">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[11]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[11]"/>
+                        </GuiElement>
+                        <GuiElement profile="rlMenu_infoRow" id="decisionRow[12]" visible="false">
+                            <Text profile="rlMenu_decisionLabel" id="decisionLabel[12]"/>
+                            <Text profile="rlMenu_decisionValue" id="decisionValue[12]"/>
                         </GuiElement>
                     </BoxLayout>
 

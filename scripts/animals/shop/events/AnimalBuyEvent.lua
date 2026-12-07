@@ -112,10 +112,13 @@ function AnimalBuyEvent:run(connection)
 		-- back to the dispatched price keeps the validation loop reachable so it
 		-- returns its normal BUY_ERROR_* code instead.
 		local serverBuyPrice = 0
+		local individualPrices = {}
 		local priced = pcall(function()
 			local total = 0
 			for _, animal in pairs(self.animals) do
-				total = total - RLAnimalBuyService.computeBuyPrice(animal)
+				local price = RLAnimalBuyService.computeBuyPrice(animal)
+				individualPrices[animal] = price
+				total = total - price
 			end
 			serverBuyPrice = total
 		end)
@@ -180,6 +183,11 @@ function AnimalBuyEvent:run(connection)
 
 		phaseReset()
 		g_currentMission:addMoney(self.buyPrice + self.transportPrice, farmId, MoneyType.NEW_ANIMALS_COST, true, true)
+		local recorded, recordError = pcall(RLAnimalBuyService.recordPurchaseCosts, self.object, self.animals,
+			priced and individualPrices or {}, -self.buyPrice, -self.transportPrice)
+		if not recorded then
+			Log:warning("AnimalBuyEvent:run: purchase completed but individual costs could not be recorded: %s", tostring(recordError))
+		end
 		connection:sendEvent(AnimalBuyEvent.newServerToClient(AnimalBuyEvent.BUY_SUCCESS))
 
 		-- Object may be a trailer on trailer-based dealer buys; only husbandry

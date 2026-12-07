@@ -26,6 +26,10 @@ local function copyRecord(record)
         id = record.id, origin = record.origin, snapshotKind = record.snapshotKind,
         birthGenetics = genetics, births = record.births or 0, offspring = record.offspring or 0,
         lastBirth = record.lastBirth and { day = record.lastBirth.day, month = record.lastBirth.month, year = record.lastBirth.year } or nil,
+        purchase = record.purchase and {
+            priceCents = record.purchase.priceCents, transportCents = record.purchase.transportCents,
+            transportMode = record.purchase.transportMode,
+        } or nil,
         death = record.death and { reason = record.death.reason, day = record.death.day, month = record.death.month, year = record.death.year } or nil,
         diseases = diseases,
         monthly = monthly,
@@ -45,6 +49,19 @@ function RLAnimalHistoryRegistry:observe(record)
     self.records[record.id] = {
         id = record.id, origin = record.origin or "unknown", snapshotKind = record.snapshotKind or "observed",
         birthGenetics = copyGenetics(record.birthGenetics), births = 0, offspring = 0, diseases = {}, monthly = {}, healthEvents = {},
+    }
+    return true
+end
+
+function RLAnimalHistoryRegistry:recordPurchase(id, priceCents, transportCents, transportMode)
+    local record = self.records[id]
+    if record == nil or type(priceCents) ~= "number" or type(transportCents) ~= "number"
+        or priceCents < 0 or transportCents < 0
+        or priceCents % 1 ~= 0 or transportCents % 1 ~= 0 then return false end
+    record.origin = "purchased"
+    record.purchase = {
+        priceCents = priceCents, transportCents = transportCents,
+        transportMode = (transportMode == "ownTrailer" or transportMode == "delivery") and transportMode or nil,
     }
     return true
 end

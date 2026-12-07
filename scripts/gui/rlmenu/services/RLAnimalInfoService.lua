@@ -301,7 +301,7 @@ local function buildDecisionRows(animal)
             end
         end
     end
-    return {
+    local rows = {
         { labelKey = "rl_decision_origin", valueKey = originKey },
         { labelKey = "rl_decision_sale_value", valueText = formatSaleValue(animal) },
         { labelKey = "rl_decision_birth_genetics", valueText = geneticsText },
@@ -312,6 +312,19 @@ local function buildDecisionRows(animal)
         { labelKey = "rl_decision_latest_health", valueText = latestHealth },
         { labelKey = "rl_decision_traceability", valueText = string.format("%d/%d", traceable, total) },
     }
+    local purchase = history and history.purchase
+    if purchase ~= nil then
+        local transportLabel = purchase.transportMode == "ownTrailer" and "rl_decision_own_transport" or "rl_decision_paid_transport"
+        rows[10] = { labelKey = "rl_decision_paid_price",
+            valueText = g_i18n:formatMoney(purchase.priceCents / 100, 2, true, false) }
+        rows[11] = { labelKey = transportLabel,
+            valueText = g_i18n:formatMoney(purchase.transportCents / 100, 2, true, false) }
+        rows[12] = { labelKey = "rl_decision_acquisition_cost",
+            valueText = g_i18n:formatMoney((purchase.priceCents + purchase.transportCents) / 100, 2, true, false) }
+    elseif history ~= nil and history.origin == "purchased" then
+        rows[10] = { labelKey = "rl_decision_acquisition_cost", valueKey = "rl_decision_not_recorded" }
+    end
+    return rows
 end
 
 --- Build input rows for monitored animals.

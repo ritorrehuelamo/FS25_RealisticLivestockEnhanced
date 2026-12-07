@@ -36,7 +36,7 @@ RLDetailPaneHelper.NUM_CONDITION_ROWS = 5
 RLDetailPaneHelper.NUM_FOOD_ROWS      = 5
 RLDetailPaneHelper.NUM_STAT_ROWS      = 10
 RLDetailPaneHelper.NUM_GENETICS_ROWS  = 6
-RLDetailPaneHelper.NUM_DECISION_ROWS  = 9
+RLDetailPaneHelper.NUM_DECISION_ROWS  = 12
 RLDetailPaneHelper.NUM_DISEASE_ROWS   = 5
 RLDetailPaneHelper.NUM_INPUT_ROWS     = 3
 RLDetailPaneHelper.NUM_OUTPUT_ROWS    = 5
@@ -421,15 +421,18 @@ function RLDetailPaneHelper.updateAnimalDisplay(frame, animal, husbandry)
 
     -- Selection facts for farm animals.
     if frame.decisionRow ~= nil then
+        local height = frame.decisionTitle.size[2]
         for index = 1, RLDetailPaneHelper.NUM_DECISION_ROWS do
             local data = (display.decisionRows or {})[index]
             local row = frame.decisionRow[index]
             if row ~= nil then row:setVisible(data ~= nil) end
             if data ~= nil then
+                if row ~= nil then height = height + row.size[2] end
                 if frame.decisionLabel and frame.decisionLabel[index] then frame.decisionLabel[index]:setText(g_i18n:getText(data.labelKey)) end
                 if frame.decisionValue and frame.decisionValue[index] then frame.decisionValue[index]:setText(data.valueText or g_i18n:getText(data.valueKey)) end
             end
         end
+        frame.decisionColumn:setSize(nil, height)
     end
 
     -- Disease rows

@@ -998,6 +998,10 @@
         <text name="rl_market_kinship_blocked" text="%s · Pairing blocked by breeding policy" tag="format"/>
         <text name="rl_decision_origin" text="Origin"/>
         <text name="rl_decision_sale_value" text="Current sale value"/>
+        <text name="rl_decision_paid_price" text="Price paid"/>
+        <text name="rl_decision_paid_transport" text="Transport paid"/>
+        <text name="rl_decision_own_transport" text="Own transport"/>
+        <text name="rl_decision_acquisition_cost" text="Acquisition cost"/>
         <text name="rl_decision_birth_genetics" text="Genetics at birth"/>
         <text name="rl_decision_births" text="Births"/>
         <text name="rl_decision_offspring" text="Offspring born"/>

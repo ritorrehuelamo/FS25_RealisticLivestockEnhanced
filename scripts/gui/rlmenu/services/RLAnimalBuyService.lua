@@ -46,6 +46,81 @@ function RLAnimalBuyService.getWeightRemaining(animal)
     return math.max(0, animal.targetWeight - animal.weight)
 end
 
+local function isCost(value)
+    return type(value) == "number" and value >= 0 and value < math.huge
+end
+
+--- Allocate cents against the confirmed total, rounding successive subtotals
+--- so the sum of the per-animal amounts equals the amount charged.
+local function allocateCents(total, weights)
+    local sum = 0
+    for _, weight in ipairs(weights) do
+        if not isCost(weight) then return nil end
+        sum = sum + weight
+    end
+    if not isCost(total) or (total > 0 and sum == 0) then return nil end
+
+    local cents = math.floor(total * 100 + 0.5)
+    local result, accumulated, assigned = {}, 0, 0
+    for index, weight in ipairs(weights) do
+        accumulated = accumulated + weight
+        local subtotal = sum > 0 and math.floor(cents * (accumulated / sum) + 0.5) or 0
+        result[index] = subtotal - assigned
+        assigned = subtotal
+    end
+    return result
+end
+
+--- Use the animal prices from the charging pass and the nominal transport
+--- rates to allocate the exact transaction totals. A single purchase needs no allocation.
+function RLAnimalBuyService.allocatePurchaseCosts(animals, prices, buyTotal, transportTotal)
+    if #animals == 0 or not isCost(buyTotal) or not isCost(transportTotal) then return nil end
+
+    local buyWeights, transportWeights = {}, {}
+    for index, animal in ipairs(animals) do
+        local price = #animals == 1 and buyTotal or prices[animal]
+        if not isCost(price) then return nil end
+        buyWeights[index] = price
+        if #animals == 1 or transportTotal == 0 then
+            transportWeights[index] = transportTotal
+        else
+            local fee = animal:getTranportationFee(1)
+            if not isCost(fee) then return nil end
+            transportWeights[index] = fee
+        end
+    end
+
+    local pricesCents = allocateCents(buyTotal, buyWeights)
+    local feesCents = allocateCents(transportTotal, transportWeights)
+    if pricesCents == nil or feesCents == nil then return nil end
+    local costs = {}
+    for index in ipairs(animals) do
+        costs[index] = { priceCents = pricesCents[index], transportCents = feesCents[index] }
+    end
+    return costs
+end
+
+function RLAnimalBuyService.recordPurchaseCosts(destination, animals, prices, buyTotal, transportTotal)
+    local registry = g_rlAnimalHistoryRegistry
+    if g_server == nil or registry == nil then return end
+    local spec = destination.spec_husbandryAnimals or destination.spec_livestockTrailer
+    local clusterSystem = spec and spec.clusterSystem
+    if clusterSystem == nil then return end
+    local transportMode = destination.spec_livestockTrailer ~= nil and "ownTrailer" or "delivery"
+    local costs = RLAnimalBuyService.allocatePurchaseCosts(animals, prices, buyTotal, transportTotal)
+    if costs == nil then return end
+
+    local added = {}
+    for _, animal in pairs(clusterSystem:getClusters() or {}) do added[animal] = true end
+    for index, animal in ipairs(animals) do
+        if added[animal] then
+            local id = animal:getIdentifiers()
+            registry:observe({ id = id, origin = "purchased", birthGenetics = animal.genetics })
+            registry:recordPurchase(id, costs[index].priceCents, costs[index].transportCents, transportMode)
+        end
+    end
+end
+
 
 --- Compute aggregate buy totals for an array of animals.
 --- Buy adds fee to price (player pays both), opposite of Sell which

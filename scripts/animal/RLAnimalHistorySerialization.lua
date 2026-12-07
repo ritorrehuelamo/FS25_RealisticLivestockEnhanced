@@ -17,6 +17,13 @@ function RLAnimalHistorySerialization.saveToXMLFile(xmlFile, baseKey, registry)
         xmlFile:setString(key .. "#snapshotKind", record.snapshotKind or "observed"); xmlFile:setInt(key .. "#births", record.births or 0); xmlFile:setInt(key .. "#offspring", record.offspring or 0)
         for trait, value in pairs(record.birthGenetics or {}) do xmlFile:setFloat(key .. ".birthGenetics#" .. trait, value) end
         writeDate(xmlFile, key .. ".lastBirth", record.lastBirth)
+        if record.purchase ~= nil then
+            xmlFile:setInt(key .. ".purchase#priceCents", record.purchase.priceCents)
+            xmlFile:setInt(key .. ".purchase#transportCents", record.purchase.transportCents)
+            if record.purchase.transportMode ~= nil then
+                xmlFile:setString(key .. ".purchase#transportMode", record.purchase.transportMode)
+            end
+        end
         if record.death ~= nil then xmlFile:setString(key .. ".death#reason", record.death.reason or "unknown"); writeDate(xmlFile, key .. ".death", record.death) end
         for monthlyIndex, snapshot in ipairs(record.monthly or {}) do
             local monthlyKey = string.format("%s.monthly(%d)", key, monthlyIndex - 1)
@@ -57,7 +64,15 @@ function RLAnimalHistorySerialization.loadFromXMLFile(xmlFile, baseKey, registry
             local disease = xmlFile:getString(eventKey .. "#disease")
             if disease ~= nil then table.insert(record.healthEvents, { disease = disease, outcome = xmlFile:getString(eventKey .. "#outcome") or "observed", day = xmlFile:getInt(eventKey .. "#day"), month = xmlFile:getInt(eventKey .. "#month"), year = xmlFile:getInt(eventKey .. "#year"), immunityMonths = xmlFile:getInt(eventKey .. "#immunityMonths") }) end
         end)
-        if registry:observe(record) then local stored = registry.records[id]; stored.births = record.births; stored.offspring = record.offspring; stored.lastBirth = record.lastBirth; stored.death = record.death; stored.diseases = record.diseases; stored.monthly = record.monthly; stored.healthEvents = record.healthEvents; loaded = loaded + 1 end
+        if registry:observe(record) then
+            local stored = registry.records[id]
+            stored.births, stored.offspring, stored.lastBirth = record.births, record.offspring, record.lastBirth
+            stored.death, stored.diseases = record.death, record.diseases
+            stored.monthly, stored.healthEvents = record.monthly, record.healthEvents
+            registry:recordPurchase(id, xmlFile:getInt(key .. ".purchase#priceCents"),
+                xmlFile:getInt(key .. ".purchase#transportCents"), xmlFile:getString(key .. ".purchase#transportMode"))
+            loaded = loaded + 1
+        end
     end)
     Log:debug("RLAnimalHistorySerialization: loaded %d record(s)", loaded); return loaded
 end

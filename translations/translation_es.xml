@@ -998,6 +998,10 @@
         <text name="rl_market_kinship_blocked" text="%s · Cruce bloqueado por la política de cría" tag="format"/>
         <text name="rl_decision_origin" text="Origen"/>
         <text name="rl_decision_sale_value" text="Valor de venta actual"/>
+        <text name="rl_decision_paid_price" text="Precio pagado"/>
+        <text name="rl_decision_paid_transport" text="Transporte pagado"/>
+        <text name="rl_decision_own_transport" text="Transporte propio"/>
+        <text name="rl_decision_acquisition_cost" text="Coste de entrada"/>
         <text name="rl_decision_birth_genetics" text="Genética al nacer"/>
         <text name="rl_decision_births" text="Partos"/>
         <text name="rl_decision_offspring" text="Crías nacidas"/>
