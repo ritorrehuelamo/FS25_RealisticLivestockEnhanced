@@ -3,14 +3,11 @@ local oldRegistry, oldPedigree = g_rlPedigreeRegistry, RLPedigreeRegistry
 local oldQuery, oldDealer = RLAnimalQuery, RLDealerQuery
 local oldBuy, oldResolver, oldReproduction = RLAnimalBuyService, RLDealerQualityResolver, AnimalReproduction
 local oldCatalog, oldEvaluator = RLFilterFieldCatalog, RLFilterEvaluator
-local oldSelectionKey, oldAnimalUtil = RLSelectionKey, RLAnimalUtil
 
 local function noOp() end
 RmLogging = { getLogger = function() return { debug = noOp, trace = noOp } end }
 AnimalType = { COW = 1 }
 RLDealerQualityResolver = { getMarkup = function() return 1.25 end }
-RLAnimalUtil = { toKey = function(farm, id, country) return string.format("%s %s %s", farm, id, country) end }
-dofile("scripts/gui/rlmenu/services/RLSelectionKey.lua")
 dofile("scripts/gui/rlmenu/services/RLAnimalBuyService.lua")
 dofile("scripts/gui/rlmenu/services/RLDealerQuery.lua")
 dofile("scripts/animal/RLPedigreeRegistry.lua")
@@ -51,6 +48,11 @@ assert(not RLFilterEvaluator.evaluate(filter, missing, { isDealer = true }))
 
 local stock = RLDealerQuery.indexStock(items)
 local candidateKey = RLDealerQuery.getStockKey(bull)
+assert(candidateKey == bull:getIdentifiers())
+local reloadedBull = cattle("bull", "male", 1.75, 500, 700, 500, "sire")
+reloadedBull.birthday.country = 3
+local reloadedStock = RLDealerQuery.indexStock({ { cluster = reloadedBull } })
+assert(reloadedStock[candidateKey] == reloadedBull, "shortlist uses the durable tag, not the country array position")
 local pair = RLDealerQuery.getCandidateComparison(heifer, stock, candidateKey)
 assert(pair[1] == heifer and pair[2] == bull, "a candidate can be compared even if absent from the filtered list")
 assert(RLDealerQuery.getCandidateComparison(bull, stock, candidateKey) == nil)
@@ -76,4 +78,3 @@ g_rlPedigreeRegistry, RLPedigreeRegistry = oldRegistry, oldPedigree
 RLAnimalQuery, RLDealerQuery = oldQuery, oldDealer
 RLAnimalBuyService, RLDealerQualityResolver, AnimalReproduction = oldBuy, oldResolver, oldReproduction
 RLFilterFieldCatalog, RLFilterEvaluator = oldCatalog, oldEvaluator
-RLSelectionKey, RLAnimalUtil = oldSelectionKey, oldAnimalUtil

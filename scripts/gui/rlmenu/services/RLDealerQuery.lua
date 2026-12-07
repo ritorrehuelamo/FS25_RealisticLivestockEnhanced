@@ -17,8 +17,9 @@ local Log = RmLogging.getLogger("RLRM")
 RLDealerQuery.OBJECTIVES = { "all", "replacement", "fattening" }
 
 function RLDealerQuery.getStockKey(animal)
-    if animal == nil then return nil end
-    return RLSelectionKey.build(animal.farmId, animal.uniqueId, animal.birthday and animal.birthday.country)
+    if animal == nil or animal.getIdentifiers == nil or animal.farmId == nil or animal.uniqueId == nil
+        or animal.birthday == nil or animal.birthday.country == nil then return nil end
+    return animal:getIdentifiers()
 end
 
 --- Use the full stock before filters, so a hidden listing still resolves as available.

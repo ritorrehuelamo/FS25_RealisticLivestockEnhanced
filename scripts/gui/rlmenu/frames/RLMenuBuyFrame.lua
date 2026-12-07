@@ -49,7 +49,6 @@ function RLMenuBuyFrame.new()
 
     self.activeAnimalTypeIndex = nil
     self.marketObjective = 1
-    self.marketCandidateLists = {}
     self.marketStock = {}
 
     -- Saved-filter session state.
@@ -377,18 +376,11 @@ end
 
 function RLMenuBuyFrame:getCandidateList()
     if self.activeAnimalTypeIndex == nil then return nil end
-    local farmId = self.farmId or 0
-    local byType = self.marketCandidateLists[farmId]
-    if byType == nil then
-        byType = {}
-        self.marketCandidateLists[farmId] = byType
-    end
-    local list = byType[self.activeAnimalTypeIndex]
-    if list == nil then
-        list = { entries = {} }
-        byType[self.activeAnimalTypeIndex] = list
-    end
-    return list
+    local animalSystem = g_currentMission.animalSystem
+    local animalType = animalSystem:getTypeByIndex(self.activeAnimalTypeIndex)
+    if animalType == nil or animalType.name == nil then return nil end
+    animalSystem.rlMarketCandidateLists = animalSystem.rlMarketCandidateLists or {}
+    return RLMarketCandidateLists.getList(animalSystem.rlMarketCandidateLists, self.farmId or 0, animalType.name)
 end
 
 local function findCandidate(entries, key)
@@ -440,8 +432,8 @@ function RLMenuBuyFrame:onMarketSaveCandidate()
     local list = self:getCandidateList()
     local key = RLDealerQuery.getStockKey(animal)
     if list == nil or key == nil or findCandidate(list.entries, key) ~= nil then return end
-    local name, id = marketAnimalName(animal), animal:getIdentifiers()
-    local label = name ~= id and string.format("%s (%s)", name, id) or id
+    local name = marketAnimalName(animal)
+    local label = name ~= key and string.format("%s (%s)", name, key) or key
     list.entries[#list.entries + 1] = { key = key, label = label }
     list.selectedKey = key
     list.comparing = false

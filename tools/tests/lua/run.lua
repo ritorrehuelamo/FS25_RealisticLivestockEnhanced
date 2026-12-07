@@ -7,6 +7,7 @@ local testFiles = {
     "tools/tests/lua/test_animal_history_registry.lua",
     "tools/tests/lua/test_animal_selection_display.lua",
     "tools/tests/lua/test_cattle_market.lua",
+    "tools/tests/lua/test_market_candidate_lists.lua",
 }
 
 for _, path in ipairs(testFiles) do

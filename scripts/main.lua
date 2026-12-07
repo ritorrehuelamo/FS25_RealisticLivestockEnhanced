@@ -58,6 +58,7 @@ source(modDirectory .. "scripts/animals/husbandry/placeables/RealisticLivestock_
 source(modDirectory .. "scripts/events/AnimalSystemStateEvent.lua")
 source(modDirectory .. "scripts/animals/husbandry/RealisticLivestock_HusbandrySystem.lua")
 source(modDirectory .. "scripts/animals/husbandry/RealisticLivestock_AnimalNameSystem.lua")
+source(modDirectory .. "scripts/animals/husbandry/RLMarketCandidateLists.lua")
 source(modDirectory .. "scripts/animals/husbandry/RealisticLivestock_AnimalSystem.lua")
 
 -- SECTION 7: Animal Shop - Events
